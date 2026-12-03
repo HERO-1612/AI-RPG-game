@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>草原の冒険 - 基礎システム試作</title>
+<title>草原の冒険 - ビジュアル試作 v0.2</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#17251b; font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; touch-action:none; }
   #game { display:block; width:100vw; height:100vh; image-rendering:pixelated; }
   #hud { position:fixed; inset:0; pointer-events:none; }
-  .panel { position:absolute; left:12px; top:12px; padding:9px 12px; border:1px solid #ffffff38; border-radius:10px; background:#14271dcc; color:#f4f2d9; text-shadow:0 1px 2px #000; font-size:12px; line-height:1.55; backdrop-filter:blur(4px); }
-  #help { position:absolute; right:12px; top:12px; max-width:min(330px,48vw); padding:9px 12px; border:1px solid #ffffff38; border-radius:10px; background:#14271dcc; color:#f4f2d9; font-size:12px; line-height:1.55; text-align:right; }
+  .panel { position:absolute; left:12px; top:12px; padding:10px 14px; border:2px solid #d8c28b; border-radius:9px; background:linear-gradient(145deg,#293c2cE8,#14271dE8); color:#fff3d1; text-shadow:0 2px 2px #000; font-size:12px; line-height:1.6; box-shadow:0 3px 0 #18251a,0 5px 14px #0005; }
+  .panel strong { color:#ffe39a; font-size:14px; letter-spacing:.04em; }
+  #help { position:absolute; right:12px; top:12px; max-width:min(330px,48vw); padding:9px 12px; border:1px solid #d8c28b99; border-radius:8px; background:#172b20dd; color:#f4f2d9; font-size:12px; line-height:1.55; text-align:right; box-shadow:0 3px 12px #0004; }
   #joystick { position:absolute; left:22px; bottom:24px; width:132px; height:132px; border-radius:50%; border:2px solid #e8f4d477; background:#d8e9c322; pointer-events:auto; display:none; touch-action:none; }
   #stick { position:absolute; width:52px; height:52px; left:38px; top:38px; border-radius:50%; background:#e6edc9bb; border:2px solid #fff9; box-shadow:0 2px 10px #0005; }
   #status { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); color:#f4f2d9; font-size:11px; padding:5px 9px; border-radius:8px; background:#14271dbb; white-space:nowrap; }
@@ -21,16 +22,17 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
-  <div class="panel"><strong>草原の冒険</strong><br>基礎システム試作 v0.1<br><span id="coords">位置: --</span></div>
-  <div id="help">PC：WASD / 矢印キー<br>スマホ：左下のスティック<br>障害物を避けながら草原を探索しよう</div>
+  <div class="panel"><strong>草原の冒険</strong><br>ビジュアル試作 v0.2<br><span id="coords">位置: --</span></div>
+  <div id="help">PC：WASD / 矢印キー<br>スマホ：左下のスティック<br>草原を自由に探索しよう</div>
   <div id="joystick"><div id="stick"></div></div>
-  <div id="status">移動・カメラ・当たり判定の動作確認用</div>
+  <div id="status">主人公のドット絵・8方向表示テスト</div>
 </div>
 <script>
 (() => {
 "use strict";
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d", { alpha:false });
+ctx.imageSmoothingEnabled = false;
 const coordEl = document.getElementById("coords");
 const joy = document.getElementById("joystick");
 const stick = document.getElementById("stick");
@@ -151,23 +153,60 @@ function drawObstacle(o,left,top){
   }
 }
 function drawPlayer(left,top){
-  const x=player.x-left,y=player.y-top;
-  const bob=player.moving?Math.sin(player.walk)*1.8:0;
-  ctx.fillStyle="#00000040";ctx.beginPath();ctx.ellipse(x,y+8,12,5,0,0,Math.PI*2);ctx.fill();
-  // Pixel-art adventurer, facing direction indicated by head/hood shading.
-  const leg=Math.sin(player.walk)*2.2;
-  ctx.fillStyle="#493b31";ctx.fillRect(Math.round(x-7),Math.round(y+1+bob+leg),5,9);ctx.fillRect(Math.round(x+2),Math.round(y+1+bob-leg),5,9);
-  ctx.fillStyle="#6c4930";ctx.fillRect(x-8,y+7+bob+leg,7,3);ctx.fillRect(x+1,y+7+bob-leg,7,3);
-  ctx.fillStyle="#315b75";ctx.fillRect(x-9,y-7+bob,18,12);
-  ctx.fillStyle="#477d9b";ctx.fillRect(x-7,y-6+bob,14,8);
-  ctx.fillStyle="#d7bd8b";ctx.fillRect(x-5,y-17+bob,10,11);
-  ctx.fillStyle="#6c4b32";ctx.fillRect(x-7,y-19+bob,14,5);
-  ctx.fillStyle="#a77a43";ctx.fillRect(x-6,y-22+bob,12,4);
-  ctx.fillStyle="#342b26";ctx.fillRect(x-4+player.faceX*2,y-13+bob+player.faceY*1,2,2);
-  ctx.fillRect(x+2+player.faceX*2,y-13+bob+player.faceY*1,2,2);
-  // Small shoulder strap and belt
-  ctx.fillStyle="#d3a45b";ctx.fillRect(x-2,y-6+bob,3,10);
-  ctx.fillStyle="#e1c47d";ctx.fillRect(x-8,y+2+bob,16,2);
+  const x=Math.round(player.x-left), y=Math.round(player.y-top);
+  const bob=player.moving?Math.sin(player.walk*2)*1.2:Math.sin(performance.now()/520)*.35;
+  const step=player.moving?Math.sin(player.walk*1.7)*2.2:0;
+  // Eight-way facing: 0 down, then clockwise.
+  let angle=Math.atan2(player.faceY,player.faceX);
+  let dir=Math.round((angle-Math.PI/2)/(Math.PI/4)+8)%8;
+  const front=(dir===0||dir===1||dir===7);
+  const back=(dir===3||dir===4||dir===5);
+  const side=(dir===2||dir===6);
+  const flip=dir===2;
+  const X=(v)=>Math.round(x+(flip?-v:v));
+  const Y=(v)=>Math.round(y+v+bob);
+  const rect=(color,rx,ry,w,h)=>{ctx.fillStyle=color;ctx.fillRect(X(rx),Y(ry),w,h);};
+  // Ground shadow and tiny grass contact shadow.
+  ctx.fillStyle="#17281766";ctx.beginPath();ctx.ellipse(x,y+8,13,5,0,0,Math.PI*2);ctx.fill();
+  // Boots and legs, animated independently while walking.
+  rect("#49372d",-7,1+step,5,8); rect("#49372d",2,1-step,5,8);
+  rect("#765039",-8,7+step,7,3); rect("#765039",1,7-step,8,3);
+  rect("#c49a5c",-7,7+step,4,1); rect("#c49a5c",2,7-step,4,1);
+  // Back cape silhouette and dark tunic.
+  rect("#7e252b",-10,-9,20,15);
+  rect("#b83b3b",-10,-8,5,12); rect("#8e2931",5,-7,5,12);
+  rect("#293b43",-8,-9,16,13); rect("#425d65",-6,-8,12,9);
+  // Leather belt and shoulder straps.
+  rect("#6b442c",-8,1,16,3); rect("#e0b96e",-2,1,4,3);
+  rect("#d4a45e",-6,-8,3,10); rect("#d4a45e",4,-8,3,10);
+  // Head silhouette, hair and skin.
+  rect("#493020",-8,-23,16,15); rect("#6d452c",-9,-21,18,10);
+  rect("#8c5b35",-6,-24,11,4); rect("#a87342",-3,-25,6,3);
+  rect("#d9ad7e",-6,-19,12,10);
+  // Hair fringe and side locks vary by direction to communicate facing.
+  if(back){
+    rect("#684329",-8,-23,16,13); rect("#8a5b35",-6,-24,12,5);
+    rect("#4a3024",-8,-15,4,5); rect("#4a3024",4,-15,4,5);
+  }else if(side){
+    rect("#684329",-7,-23,13,6); rect("#8b5a34",-5,-25,8,4);
+    rect("#4a3024",-7,-18,4,7); rect("#e7bd8b",3,-16,3,4);
+    rect("#382920",4,-17,2,2);
+  }else{
+    rect("#684329",-8,-23,16,6); rect("#8d5b35",-6,-25,12,4);
+    rect("#4b3023",-8,-19,4,7); rect("#4b3023",5,-19,4,7);
+    rect("#684329",-4,-19,8,3);
+    rect("#34251e",-4,-14,2,2); rect("#34251e",3,-14,2,2);
+    rect("#fff0d2",-4,-14,1,1); rect("#fff0d2",3,-14,1,1);
+  }
+  // Signature red scarf, visible from all directions.
+  rect("#7f2028",-8,-10,16,4); rect("#c63d43",-7,-11,14,3);
+  rect("#e35b54",-5,-11,5,2);
+  if(dir===0||dir===1||dir===7){rect("#bd343c",5,-8,5,9);rect("#e45b54",7,-7,2,5);}
+  // Small sword hilt/sheath at the adventurer's side.
+  rect("#5b4030",8,-7,3,12); rect("#d6b36a",8,-5,3,2);
+  rect("#d8dce0",9,-12,2,7); rect("#f4f0d9",9,-12,1,5);
+  // Crisp pixel highlights.
+  rect("#f0d3a0",-7,-18,2,2); rect("#f0d3a0",5,-18,2,2);
 }
 let last=performance.now(), fps=60, fpsTimer=0, frameCount=0;
 function frame(now){
