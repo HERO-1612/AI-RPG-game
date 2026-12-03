@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>草原の冒険 - ビジュアル試作 v0.2</title>
+<title>草原の冒険 - ビジュアル試作 v0.3</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -22,10 +22,10 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
-  <div class="panel"><strong>草原の冒険</strong><br>ビジュアル試作 v0.2<br><span id="coords">位置: --</span></div>
+  <div class="panel"><strong>草原の冒険</strong><br>ビジュアル試作 v0.3<br><span id="coords">位置: --</span></div>
   <div id="help">PC：WASD / 矢印キー<br>スマホ：左下のスティック<br>草原を自由に探索しよう</div>
   <div id="joystick"><div id="stick"></div></div>
-  <div id="status">主人公のドット絵・8方向表示テスト</div>
+  <div id="status">左向き反転・入力復帰を修正</div>
 </div>
 <script>
 (() => {
@@ -54,7 +54,12 @@ addEventListener("keydown",e=>{
   keys.add(k);
 });
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-addEventListener("blur",()=>keys.clear());
+function resetInput(){
+  keys.clear(); joyPointer=null; joyVec={x:0,y:0};
+  stick.style.transform="translate(0,0)";
+}
+addEventListener("blur",resetInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)resetInput();});
 
 const player = { x:WORLD.w/2, y:WORLD.h/2, r:11, speed:205, faceX:0, faceY:1, walk:0, moving:false };
 const camera = { x:player.x, y:player.y };
@@ -69,7 +74,9 @@ function updateJoy(e){
 joy.addEventListener("pointerdown",e=>{joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);});
 joy.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)updateJoy(e);});
 function endJoy(e){if(e.pointerId===joyPointer){joyPointer=null;joyVec={x:0,y:0};stick.style.transform="translate(0,0)";}}
-joy.addEventListener("pointerup",endJoy); joy.addEventListener("pointercancel",endJoy);
+joy.addEventListener("pointerup",endJoy);
+joy.addEventListener("pointercancel",endJoy);
+joy.addEventListener("lostpointercapture",endJoy);
 
 let seed=20261203;
 function rand(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
@@ -163,9 +170,14 @@ function drawPlayer(left,top){
   const back=(dir===3||dir===4||dir===5);
   const side=(dir===2||dir===6);
   const flip=dir===2;
-  const X=(v)=>Math.round(x+(flip?-v:v));
   const Y=(v)=>Math.round(y+v+bob);
-  const rect=(color,rx,ry,w,h)=>{ctx.fillStyle=color;ctx.fillRect(X(rx),Y(ry),w,h);};
+  // Mirror the complete rectangle, including its width. Mirroring only the
+  // left coordinate makes every part drift by its own width when facing left.
+  const rect=(color,rx,ry,w,h)=>{
+    ctx.fillStyle=color;
+    const px=flip ? x-rx-w : x+rx;
+    ctx.fillRect(Math.round(px),Y(ry),w,h);
+  };
   // Ground shadow and tiny grass contact shadow.
   ctx.fillStyle="#17281766";ctx.beginPath();ctx.ellipse(x,y+8,13,5,0,0,Math.PI*2);ctx.fill();
   // Boots and legs, animated independently while walking.
