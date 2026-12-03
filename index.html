@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>草原の冒険 - ビジュアル試作 v0.4</title>
+<title>草原の冒険 - ビジュアル試作 v0.5</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#17251b; font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; touch-action:none; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#17251b; font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #game { display:block; width:100vw; height:100vh; image-rendering:pixelated; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #hud { position:fixed; inset:0; pointer-events:none; }
   .panel { position:absolute; left:12px; top:12px; padding:10px 14px; border:2px solid #d8c28b; border-radius:9px; background:linear-gradient(145deg,#293c2cE8,#14271dE8); color:#fff3d1; text-shadow:0 2px 2px #000; font-size:12px; line-height:1.6; box-shadow:0 3px 0 #18251a,0 5px 14px #0005; }
@@ -22,10 +22,10 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
-  <div class="panel"><strong>草原の冒険</strong><br>ビジュアル試作 v0.4<br><span id="coords">位置: --</span></div>
+  <div class="panel"><strong>草原の冒険</strong><br>ビジュアル試作 v0.5<br><span id="coords">位置: --</span></div>
   <div id="help">PC：WASD / 矢印キー<br>スマホ：左下のスティック<br>草原を自由に探索しよう</div>
   <div id="joystick"><div id="stick"></div></div>
-  <div id="status">髪パーツの向き・スマホ長押し選択を修正</div>
+  <div id="status">8方向の向き判定・頭部シルエットを修正</div>
 </div>
 <script>
 (() => {
@@ -171,11 +171,11 @@ function drawPlayer(left,top){
   const step=player.moving?Math.sin(player.walk*1.7)*2.2:0;
   // Eight-way facing: 0 down, then clockwise.
   let angle=Math.atan2(player.faceY,player.faceX);
-  let dir=Math.round((angle-Math.PI/2)/(Math.PI/4)+8)%8;
+  let dir=Math.round((Math.PI/2-angle)/(Math.PI/4)+8)%8;
   const front=(dir===0||dir===1||dir===7);
   const back=(dir===3||dir===4||dir===5);
   const side=(dir===2||dir===6);
-  const flip=dir===2;
+  const flip=dir===6;
   const Y=(v)=>Math.round(y+v+bob);
   // Mirror the complete rectangle, including its width. Mirroring only the
   // left coordinate makes every part drift by its own width when facing left.
@@ -201,9 +201,14 @@ function drawPlayer(left,top){
   // so the two front-side locks cannot remain visible in profile or from behind.
   rect("#d9ad7e",-6,-19,12,10);
   if(back){
-    rect("#493020",-7,-23,14,14); rect("#6d452c",-6,-22,12,9);
-    rect("#8a5b35",-5,-24,10,4);
-    rect("#4a3024",-7,-15,4,5); rect("#4a3024",3,-15,4,5);
+    // Rear view: one uninterrupted hair cap. The cap fully covers the skin base,
+    // avoiding the notched/"bitten" outline seen when the rear view was misclassified.
+    rect("#38271f",-8,-23,16,14);
+    rect("#493020",-7,-24,14,13);
+    rect("#6d452c",-6,-23,12,8);
+    rect("#8a5b35",-5,-25,10,4);
+    rect("#4a3024",-8,-16,4,7); rect("#4a3024",4,-16,4,7);
+    rect("#35251e",-6,-11,12,2);
   }else if(side){
     // A narrow side profile: one rear hair mass, one visible ear/cheek edge.
     rect("#493020",-7,-23,12,8); rect("#6d452c",-6,-22,9,5);
