@@ -462,7 +462,15 @@ function drawPlayer(left,top){
 const PV_LOOK={
   wooden_sword:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:12,bw:3,bl:16,gx:10,gw:7},
   wooden_dagger:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:9,gx:11,gw:5},
-  wooden_longsword:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7}
+  wooden_longsword:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7},
+  // v2.5.3 石剣: 刀身は石(灰色・削り出し)、柄・鍔は木製。寸法は対応する木剣と同一
+  stone_dagger:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:9,gx:11,gw:5},
+  stone_sword:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:12,bw:3,bl:16,gx:10,gw:7},
+  stone_longsword:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7},
+  // v2.5.4b 鉄剣: 刀身は銀灰色の金属(明暗・ハイライト付き)、柄・鍔は木製。寸法は対応する木・石剣と同一
+  iron_dagger:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:9,gx:11,gw:5},
+  iron_sword:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:12,bw:3,bl:16,gx:10,gw:7},
+  iron_longsword:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7}
 };
 const PV={sig:null};
 function drawPlayerPreview(cv,eq){
@@ -492,7 +500,37 @@ function drawPlayerPreview(cv,eq){
   if(lm){
     const bx=lm.bx!==undefined?lm.bx:12,bw=lm.bw||3,bl=lm.bl||16,gx=lm.gx!==undefined?lm.gx:10,gw=lm.gw||7;
     R(lm.grip||"#5a3a20",12,3,3,5);R(lm.guard||lm.c2,gx,1,gw,2);
-    R(lm.c,bx,1-bl,bw,bl);R(lm.c2,bx,1-bl,1,bl);R(lm.c,bx+(bw>>1),-bl,1,1);
+    if(lm.stone){   // v2.5.3 石の刀身: 行ごとに欠け・凹凸を付け、明暗と斑点で質感を出す(長さ・幅は木剣と同一)
+      const hs=n=>((n*37+11)%7);
+      for(let i=0;i<bl;i++){
+        const y=1-bl+i,h=hs(i+bw);
+        const l=(bw>2&&h===1)?1:0,r=(h===4||h===6)?1:0;           // 左右の欠け
+        const w=bw-l-r,x0=bx+l;
+        R("#3b3f44",x0-1,y,1,1);R("#3b3f44",x0+w,y,1,1);        // 輪郭(欠けに沿う)
+        R(h===2?"#6f747a":"#8c9096",x0,y,w,1);                   // 石の地色
+        R(h===3?"#aeb3b8":"#c3c8cc",x0,y,1,1);                   // 左の明部
+        R("#5d6268",x0+w-1,y,1,1);                               // 右の暗部
+        if(w>2&&h===5)R("#d0d4d7",x0+1,y,1,1);                  // 白っぽい粒
+        if(w>2&&h===0&&i%3===0)R("#6a6f75",x0+1,y,1,1);          // 暗い粒
+      }
+      R("#3b3f44",bx,-bl,bw,1);R("#8c9096",bx+(bw>>1),-bl,1,1);R("#c3c8cc",bx,-bl+1,1,1);   // 欠けた切先
+    }else if(lm.iron){   // v2.5.4b 鉄の刀身: まっすぐな縁・左のハイライト・右の影・中央の樋(ひ)・白い反射で金属感を出す(長さ・幅は木・石剣と同一)
+      for(let i=0;i<bl;i++){
+        const y=1-bl+i;
+        R("#2f353b",bx-1,y,1,1);R("#2f353b",bx+bw,y,1,1);        // 輪郭
+        R("#b4bdc4",bx,y,bw,1);                                   // 鉄の地色
+        R("#eef2f5",bx,y,1,1);                                    // 左のハイライト
+        R("#6f7983",bx+bw-1,y,1,1);                               // 右の影
+        if(bw>=5){R("#8b959d",bx+2,y,1,1);R("#d3dade",bx+1,y,1,1);}   // 中央の樋
+        else if(bw===3)R("#98a2aa",bx+1,y,1,1);
+        if(i%6===2)R("#ffffff",bx,y,1,1);                         // 反射のきらめき
+      }
+      const tw=Math.max(1,bw-2),tx=bx+((bw-tw)>>1);
+      R("#2f353b",tx,-bl-1,tw,1);R("#dfe5e9",tx,-bl,tw,1);          // 鋭い切先
+      if(bw>=3){R("#2f353b",bx,-bl,1,1);R("#2f353b",bx+bw-1,-bl,1,1);}
+    }else{
+      R(lm.c,bx,1-bl,bw,bl);R(lm.c2,bx,1-bl,1,bl);R(lm.c,bx+(bw>>1),-bl,1,1);
+    }
   }
   // 遠距離武器(左手): 弓
   if(lr){R(lr.c,-16,-16,2,3);R(lr.c,-17,-13,2,10);R(lr.c,-16,-3,2,3);R("#e8e0c0",-14,-14,1,12);}
@@ -509,15 +547,26 @@ const nrm=a=>{a%=TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;return a;};
 const lerpA=(a,b,k)=>a+nrm(b-a)*k;
 // ---- 武器種ごとの通常攻撃射程(キャラクター幅の倍率。素材では変化しない) ----
 const WEAPON_RANGE={dagger:1.3,sword:1.8,longsword:2.3};
+const KB_BASE=46;                                    // ノックバック基準距離(px)。武器ごとの倍率(kbMul)を掛けて整数に丸める
 const PLAYER_W=25;                                   // 射程の基準になるキャラクター幅(px)
 const SWORD_BASE_TIP=PLAYER_W*WEAPON_RANGE.sword-7;   // 木のソードの刃先長(描画の基準。v2.5.1bの見た目を維持)
 let REACH=PLAYER_W*WEAPON_RANGE.sword;               // 装備中の近接武器の射程(applyWeaponStatsで切替)
 // ---- v2.5.1c 剣系武器の性能(atk=通常攻撃ダメージ / total=通常攻撃時間 / swing=斬り動作時間 / s1=第1段階までの溜め / s2=第1→第2段階の追加時間) ----
 const WEAPON_STATS={
-  wooden_dagger:{kind:"dagger",atk:7,total:.25,swing:.1875,s1:.75,s2:.75},
-  wooden_sword:{kind:"sword",atk:10,total:.4,swing:.3,s1:1,s2:1},
-  wooden_longsword:{kind:"longsword",atk:15,total:.65,swing:.4875,s1:1.25,s2:1.25}
+  wooden_dagger:{kind:"dagger",atk:7,total:.25,swing:.1875,s1:.75,s2:.75,spdCharge:.10,spdAtk:.15,kbMul:.7},
+  wooden_sword:{kind:"sword",atk:10,total:.4,swing:.3,s1:1,s2:1,spdCharge:.05,spdAtk:.10,kbMul:1},
+  wooden_longsword:{kind:"longsword",atk:15,total:.65,swing:.4875,s1:1.25,s2:1.25,spdCharge:0,spdAtk:.05,kbMul:1.3}
 };
+// ---- v2.5.3 石の剣3種: 同重量の木剣の性能をそのまま引き継ぎ、攻撃力のみ+5(mat=素材。攻撃音の切替に使用) ----
+WEAPON_STATS.stone_dagger=Object.assign({},WEAPON_STATS.wooden_dagger,{atk:WEAPON_STATS.wooden_dagger.atk+5,mat:"stone"});   // 12
+WEAPON_STATS.stone_sword=Object.assign({},WEAPON_STATS.wooden_sword,{atk:WEAPON_STATS.wooden_sword.atk+5,mat:"stone"});   // 15
+WEAPON_STATS.stone_longsword=Object.assign({},WEAPON_STATS.wooden_longsword,{atk:WEAPON_STATS.wooden_longsword.atk+5,mat:"stone"});   // 20
+// ---- v2.5.4a 鉄の剣3種: 同重量の石剣の性能をそのまま引き継ぎ、攻撃力のみ+5(mat=素材。攻撃音の切替に使用) ----
+WEAPON_STATS.iron_dagger=Object.assign({},WEAPON_STATS.stone_dagger,{atk:WEAPON_STATS.stone_dagger.atk+5,mat:"iron"});   // 17
+WEAPON_STATS.iron_sword=Object.assign({},WEAPON_STATS.stone_sword,{atk:WEAPON_STATS.stone_sword.atk+5,mat:"iron"});   // 20
+WEAPON_STATS.iron_longsword=Object.assign({},WEAPON_STATS.stone_longsword,{atk:WEAPON_STATS.stone_longsword.atk+5,mat:"iron"});   // 25
+const meleeIsIron=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.mat==="iron";};   // 装備中の近接武器が鉄素材か
+const meleeIsStone=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.mat==="stone";};   // 装備中の近接武器が石素材か   // spdCharge=溜め中の移動速度(通常=1) / spdAtk=攻撃中(斬り・回転斬り)の移動速度 / kbMul=ノックバック距離倍率
 let curWeaponId=null;
 function applyWeaponStats(){   // 装備中の近接武器から性能を決定(装備変更後の最初の呼び出しで即時反映)
   const id=EQ.melee;
@@ -526,6 +575,8 @@ function applyWeaponStats(){   // 装備中の近接武器から性能を決定(
   curWeaponId=id;
   CFG.atk=w.atk;CFG.attackTotal=w.total;CFG.swingDur=w.swing;
   CFG.chargeS1=w.s1;CFG.chargeS2=w.s1+w.s2;
+  CFG.spdCharge=w.spdCharge;CFG.spdAtk=w.spdAtk;
+  CFG.kb.dist=Math.round(KB_BASE*w.kbMul);   // 通常攻撃のノックバック距離(ダミー・通常敵共通): 32 / 46 / 60
   REACH=PLAYER_W*WEAPON_RANGE[w.kind];CFG.tipLen=REACH-CFG.handR;CFG.trailOut=REACH;
 }
 // ---- 調整用パラメータ ----
@@ -586,8 +637,16 @@ function sfx(k){
       return;
     }
     if(k==="hit"){ if(t-lastHitSnd<.035)return; lastHitSnd=t; const f=150+Math.random()*60; tone("triangle",f*1.7,f*.6,.1,.35); noise(.05,.35,1800,.8); }
-    else if(k==="swing") noise(.2,.18,1400+Math.random()*300,.7);
-    else if(k==="spin") noise(.55,.22,900,.6);
+    else if(k==="swing"){
+      if(meleeIsIron()){noise(.16,.2,2800+Math.random()*400,1.4);tone("sine",2600,1900,.12,.05);noise(.03,.12,6000,6);}   // 鉄: 鋭い金属の風切り+高い金属音
+      else if(meleeIsStone()){noise(.24,.2,700+Math.random()*200,.9);tone("triangle",150,70,.1,.14);noise(.03,.12,3200,4);}   // 石: 低く重い風切り+硬い打音
+      else noise(.2,.18,1400+Math.random()*300,.7);
+    }
+    else if(k==="spin"){
+      if(meleeIsIron()){noise(.5,.22,2200,1.1);tone("sine",2400,1700,.3,.05);noise(.04,.12,5800,6);}   // 鉄: 回転斬りも鋭い金属音
+      else if(meleeIsStone()){noise(.6,.24,650,.8);tone("triangle",130,60,.16,.14);noise(.04,.12,3000,4);}   // 石: 回転斬りも重く硬質に
+      else noise(.55,.22,900,.6);
+    }
     else if(k==="s1") tone("sine",660,990,.18,.12);
     else if(k==="s2") tone("sine",880,1500,.25,.16);
     else if(k==="dodge") noise(.15,.1,2500,.5);
@@ -792,7 +851,7 @@ function gameUpdate(dt,dx,dy){
   }
 }
 // ---- 描画 ----
-const SWORD_LOOK={wooden_sword:{lf:1,wf:1,gf:1},wooden_dagger:{lf:.5,wf:.55,gf:.7},wooden_longsword:{lf:1.25,wf:1.5,gf:1.2}};   // v2.5.1b 装備武器の見た目(長さ・幅・鍔の倍率。判定・射程は変更しない)
+const SWORD_LOOK={wooden_sword:{lf:1,wf:1,gf:1},wooden_dagger:{lf:.5,wf:.55,gf:.7},wooden_longsword:{lf:1.25,wf:1.5,gf:1.2},stone_dagger:{lf:.5,wf:.55,gf:.7,stone:1},stone_sword:{lf:1,wf:1,gf:1,stone:1},stone_longsword:{lf:1.25,wf:1.5,gf:1.2,stone:1},iron_dagger:{lf:.5,wf:.55,gf:.7,iron:1},iron_sword:{lf:1,wf:1,gf:1,iron:1},iron_longsword:{lf:1.25,wf:1.5,gf:1.2,iron:1}};   // v2.5.4b 鉄剣を追加   // v2.5.1b 装備武器の見た目(長さ・幅・鍔の倍率。判定・射程は変更しない)
 function drawSwordLocal(){
   if(!canMelee())return;   // 近接武器を持っていない間は剣を描かない
   const lk=SWORD_LOOK[EQ.melee]||SWORD_LOOK.wooden_sword,lf=lk.lf,wf=lk.wf,gf=lk.gf;
@@ -800,9 +859,38 @@ function drawSwordLocal(){
   ctx.save();ctx.translate(Math.round(Math.cos(a)*CFG.handR),Math.round(-5+Math.sin(a)*CFG.handR));ctx.rotate(a);
   const R=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   R("#4a2f1b",-3.5,-2.5,4,5);R("#4a2f1b",8.5,-5*gf,3.5,10*gf);
-  ctx.save();ctx.translate(11.5,0);ctx.scale(sx,wf);ctx.translate(-11.5,0);R("#5a3a20",9,-3.5,20,7);ctx.restore();   // 輪郭(刃のみ伸縮)
+  if(!lk.stone&&!lk.iron){ctx.save();ctx.translate(11.5,0);ctx.scale(sx,wf);ctx.translate(-11.5,0);R("#5a3a20",9,-3.5,20,7);ctx.restore();}   // 輪郭(刃のみ伸縮)
   R("#6e4a2b",0,-1.5,8,3);R("#523419",2,-1.5,1,3);R("#523419",5,-1.5,1,3);          // 柄
   R("#8a5a2c",9,-4.5*gf,2.5,9*gf);R("#b57f43",9,-4.5*gf,1,9*gf);                     // 鍔
+  if(lk.stone){   // v2.5.3 石の刀身(柄・鍔は木製のまま。長さ・幅は木剣と同一の変形を使う)
+    ctx.save();ctx.translate(11.5,0);ctx.scale(sx,wf);ctx.translate(-11.5,0);
+    const TP=[0,0,-1,0,0,-.5,0,-1,0,0,-.5],BT=[0,-.5,0,0,-1,0,0,0,-.5,0,0],LT=["#c3c8cc","#aeb3b8"];
+    R("#3b3f44",9,-3.5,3,7);                                                          // 鍔下の輪郭
+    for(let i=0;i<11;i++){
+      const x=11.5+i*1.5,t=3+TP[i],b=3+BT[i];
+      R("#3b3f44",x,-t-.5,1.5,t+b+1);                                                 // 輪郭(欠けに沿う)
+      R(i%4===2?"#757a80":"#8c9096",x,-t,1.5,t+b);                                    // 石の地色
+      R(LT[i%2],x,-t,1.5,Math.min(1.8,t));                                            // 上面の明部
+      R("#5d6268",x,b-1.4,1.5,1.4);                                                   // 下面の暗部
+    }
+    R("#d0d4d7",14,-1.6,.9,.9);R("#6a6f75",17.5,.4,1,.9);R("#d0d4d7",21,-2,.9,.9);R("#6a6f75",24,-.6,.9,1);R("#9aa0a6",26,1,.9,.8);   // 斑点
+    R("#484c51",15,.2,2.5,.5);R("#484c51",22.5,-.2,2,.5);                             // ひび
+    ctx.fillStyle="#3b3f44";ctx.beginPath();ctx.moveTo(28,-3.5);ctx.lineTo(32,.3);ctx.lineTo(28,3.5);ctx.fill();
+    ctx.fillStyle="#8c9096";ctx.beginPath();ctx.moveTo(28,-3);ctx.lineTo(31,.2);ctx.lineTo(28,3);ctx.fill();
+    ctx.fillStyle="#c3c8cc";ctx.beginPath();ctx.moveTo(28,-3);ctx.lineTo(31,.2);ctx.lineTo(28,0);ctx.fill();
+    ctx.restore();ctx.restore();return;
+  }
+  if(lk.iron){   // v2.5.4b 鉄の刀身(柄・鍔は木製のまま。長さ・幅は木・石剣と同一の変形を使う)
+    ctx.save();ctx.translate(11.5,0);ctx.scale(sx,wf);ctx.translate(-11.5,0);
+    R("#2f353b",9,-3.5,3,7);R("#2f353b",11.5,-3.5,17,7);                              // 輪郭
+    R("#b4bdc4",11.5,-3,17,6);R("#eef3f6",11.5,-3,17,1.8);R("#6b7680",11.5,1.6,17,1.4);   // 鉄の地色・上面ハイライト・下面の影
+    R("#8f9aa2",13,-.3,14,.6);R("#d9e0e5",13,-1.1,14,.5);                             // 中央の樋
+    R("#ffffff",15.5,-2.7,1.6,.8);R("#ffffff",22,-2.7,1.2,.8);R("#ffffff",26,-2.7,.9,.8);   // 反射のきらめき
+    ctx.fillStyle="#2f353b";ctx.beginPath();ctx.moveTo(28,-3.5);ctx.lineTo(32,0);ctx.lineTo(28,3.5);ctx.fill();
+    ctx.fillStyle="#b4bdc4";ctx.beginPath();ctx.moveTo(28,-3);ctx.lineTo(31,0);ctx.lineTo(28,3);ctx.fill();
+    ctx.fillStyle="#eef3f6";ctx.beginPath();ctx.moveTo(28,-3);ctx.lineTo(31,0);ctx.lineTo(28,0);ctx.fill();
+    ctx.restore();ctx.restore();return;
+  }
   ctx.save();ctx.translate(11.5,0);ctx.scale(sx,wf);ctx.translate(-11.5,0);
   R("#b9803f",11.5,-3,17,6);R("#dba862",11.5,-3,17,2.4);R("#8f5f2e",11.5,1.6,17,1.4);R("#a56f35",14,-.3,12,.6);
   ctx.fillStyle="#5a3a20";ctx.beginPath();ctx.moveTo(28,-3.5);ctx.lineTo(32,0);ctx.lineTo(28,3.5);ctx.fill();
@@ -1488,6 +1576,13 @@ const ITEMS={
 };
 const DROPS={green_slime:[{id:"slime_jelly",n:2,p:1}],wolf:[{id:"wolf_pelt",n:1,p:1}]};   // 敵ごとのドロップ(個数・確率)
 const iconCache={},iconUrlCache={};
+// v2.5.4b 鉄の剣の説明文(インベントリの説明欄のみ。取得・装備変更の通知には使わない)
+const IRON_DESC={
+  iron_dagger:"丈夫な鉄で作られており、軽量で扱いやすく、素早い斬撃を繰り出せる。",
+  iron_sword:"丈夫な鉄で作られており、攻撃速度と威力のバランスに優れている。",
+  iron_longsword:"丈夫な鉄で作られており、長く重い刀身を活かした力強い攻撃を得意とする。"
+};
+function itemDesc(d){return IRON_DESC[d.id]||d.desc;}
 function iconCv(id){
   if(iconCache[id])return iconCache[id];
   const cv=document.createElement("canvas");cv.width=cv.height=32;const c=cv.getContext("2d");
@@ -1592,7 +1687,7 @@ function refreshInv(){
   const eid=INV.eqSel?eqItemId(INV.eqSel):null,ed=eid?ITEMS[eid]:null,pk=isPk(INV.eqSel);
   const reg=d&&d.cat==="potion"?QS.map((q,k)=>q===it.id?`枠${k+1}`:null).filter(Boolean):[];
   $id("invname").innerHTML=ed?`${ed.name}　（${pk?"設定中":"装備中"}）`:d?`${d.name}　×${it.n}`:"&nbsp;";
-  $id("invdesc").textContent=ed?ed.desc+(pk?"　「解除」で設定を外せる":"　「外す」またはバッグの空き枠タップで外せる"):d?d.desc+(reg.length?`（${reg.join("・")}に登録中）`:""):"";
+  $id("invdesc").textContent=ed?itemDesc(ed)+(pk?"　「解除」で設定を外せる":"　「外す」またはバッグの空き枠タップで外せる"):d?itemDesc(d)+(reg.length?`（${reg.join("・")}に登録中）`:""):"";
   $id("bDrop1").disabled=$id("bTrash").disabled=!d;
   const bu=$id("bUneq");bu.style.display=INV.eqSel?"block":"none";bu.textContent=pk?"解除":"外す";
 }
@@ -1680,11 +1775,23 @@ addEventListener("keydown",e=>{
 /* ================= v2.1 装備・武器クイック選択 ================= */
 const EQ_KEYS=["melee","ranged","head","body","feet"];
 const EQ_NAME={melee:"近接",ranged:"遠距離",head:"頭",body:"胴",feet:"足"};
-ITEMS.wooden_sword={id:"wooden_sword",name:"木のソード",cat:"weapon",ord:0,max:1,equip:"melee",desc:"木で作られた練習用の剣。近接武器。"};
-ITEMS.wooden_dagger={id:"wooden_dagger",name:"木のダガー",cat:"weapon",ord:1,max:1,equip:"melee",desc:"木で作られた短い刃。近接武器。"};   // v2.5.1a
-ITEMS.wooden_longsword={id:"wooden_longsword",name:"木のロングソード",cat:"weapon",ord:2,max:1,equip:"melee",desc:"木で作られた長めの剣。近接武器。"};   // v2.5.1a
+ITEMS.wooden_sword={id:"wooden_sword",name:"木のソード",cat:"weapon",ord:0,max:1,equip:"melee",desc:"一般的な木材で作られており、攻撃速度と威力のバランスに優れている。"};
+ITEMS.wooden_dagger={id:"wooden_dagger",name:"木のダガー",cat:"weapon",ord:1,max:1,equip:"melee",desc:"一般的な木材で作られており、軽量で扱いやすく、素早い斬撃を繰り出せる。"};   // v2.5.1a
+ITEMS.wooden_longsword={id:"wooden_longsword",name:"木のロングソード",cat:"weapon",ord:2,max:1,equip:"melee",desc:"一般的な木材で作られており、長く重い刀身を活かした力強い攻撃を得意とする。"};   // v2.5.1a
+ITEMS.stone_dagger={id:"stone_dagger",name:"石のダガー",cat:"weapon",ord:3,max:1,equip:"melee",desc:"硬い石を刃に加工しており、軽量で扱いやすく、素早い斬撃を繰り出せる。"};   // v2.5.3
+ITEMS.stone_sword={id:"stone_sword",name:"石のソード",cat:"weapon",ord:4,max:1,equip:"melee",desc:"硬い石を刃に加工しており、攻撃速度と威力のバランスに優れている。"};   // v2.5.3
+ITEMS.stone_longsword={id:"stone_longsword",name:"石のロングソード",cat:"weapon",ord:5,max:1,equip:"melee",desc:"硬い石を刃に加工しており、長く重い刀身を活かした力強い攻撃を得意とする。"};   // v2.5.3
+ITEMS.iron_dagger={id:"iron_dagger",name:"鉄のダガー",cat:"weapon",ord:6,max:1,equip:"melee",desc:"鍛えた鉄を刃に加工しており、軽量で扱いやすく、素早い斬撃を繰り出せる。"};   // v2.5.4a
+ITEMS.iron_sword={id:"iron_sword",name:"鉄のソード",cat:"weapon",ord:7,max:1,equip:"melee",desc:"鍛えた鉄を刃に加工しており、攻撃速度と威力のバランスに優れている。"};   // v2.5.4a
+ITEMS.iron_longsword={id:"iron_longsword",name:"鉄のロングソード",cat:"weapon",ord:8,max:1,equip:"melee",desc:"鍛えた鉄を刃に加工しており、長く重い刀身を活かした力強い攻撃を得意とする。"};   // v2.5.4a
 const EQ={melee:"wooden_sword",ranged:null,head:null,body:null,feet:null};   // 初期装備は木のソードのみ
 addItem("wooden_dagger",1);addItem("wooden_longsword",1);   // v2.5.1a 開始時にバッグへ各1個
+// ==== [DEV-TEST 開発用・一時処理 ここから] 剣系武器テスト用所持品(剣系の基本開発完了後に削除/OFFにする。本番の初期所持品ではない) ====
+const DEV_SWORD_TEST_ITEMS=["stone_dagger","stone_sword","stone_longsword","iron_dagger","iron_sword","iron_longsword"];   // 木のソードは初期装備、木のダガー・木のロングソードは上の既存処理で所持済み(v2.5.4aで木のソードを一覧から除外)。鉄剣はITEMSに登録された時点で追加される
+const DEV_SWORD_TEST_ON_START=true;   // 剣系の基本開発完了後にfalseへ(通常起動時の自動追加を終了)。以降は特殊能力の動作確認時のみ devGiveSwordTestItems() を手動で呼ぶ
+function devGiveSwordTestItems(){for(const id of DEV_SWORD_TEST_ITEMS)if(ITEMS[id])addItem(id,1);}   // 自動装備はしない(バッグに入れるだけ)
+if(DEV_SWORD_TEST_ON_START)devGiveSwordTestItems();
+// ==== [DEV-TEST 開発用・一時処理 ここまで] ====
 // ---- v2.3 上部の設定枠: 装備5枠(キー=EQ_KEYS) + ポーション2枠(キー "p0"/"p1" = クイックスロット1・2) ----
 const isPk=k=>k==="p0"||k==="p1";
 const eqHas=k=>isPk(k)?!!QS[+k[1]]:!!EQ[k];
@@ -1702,6 +1809,26 @@ const canMelee=()=>WSEL==="melee"&&!!EQ.melee;   // 攻撃できるのは近接�
 function fixWsel(){if(!EQ[WSEL]){const o=WSEL==="melee"?"ranged":"melee";if(EQ[o])WSEL=o;}}
 function onEquipChange(){fixWsel();P.latch=false;cancelAtk();}
 function drawEquipIcon(id,c,R){
+  if(id==="iron_dagger"||id==="iron_sword"||id==="iron_longsword"){   // v2.5.4a 鉄の剣アイコン(柄は木、刃は鉄)
+    const L=id==="iron_dagger"?8:id==="iron_sword"?14:20,w=id==="iron_dagger"?4:6;
+    c.save();c.translate(16,16);c.rotate(-Math.PI/4);
+    R("#5a3a20",-14,-3,9,6);R("#6e4a2b",-13,-1.5,7,3);
+    R("#4a4f57",-5,-5.5,3,11);R("#7d838c",-5,-5.5,1,11);
+    const x0=-2;
+    R("#b4bcc6",x0,-w/2,L,w);R("#e6ebf1",x0,-w/2,L,w*.35);R("#6f7782",x0,w/2-1,L,1);
+    c.fillStyle="#b4bcc6";c.beginPath();c.moveTo(x0+L,-w/2);c.lineTo(x0+L+3.5,0);c.lineTo(x0+L,w/2);c.fill();
+    c.restore();return true;
+  }
+  if(id==="stone_dagger"||id==="stone_sword"||id==="stone_longsword"){   // v2.5.3 石の剣アイコン(柄は木、刃は石)
+    const L=id==="stone_dagger"?8:id==="stone_sword"?14:20,w=id==="stone_dagger"?4:id==="stone_sword"?6:6;
+    c.save();c.translate(16,16);c.rotate(-Math.PI/4);
+    R("#5a3a20",-14,-3,9,6);R("#6e4a2b",-13,-1.5,7,3);
+    R("#6b6f76",-5,-5.5,3,11);R("#9aa0a8",-5,-5.5,1,11);
+    const x0=-2;
+    R("#8a9098",x0,-w/2,L,w);R("#c3c8cf",x0,-w/2,L,w*.35);R("#5f646b",x0,w/2-1,L,1);
+    c.fillStyle="#8a9098";c.beginPath();c.moveTo(x0+L,-w/2);c.lineTo(x0+L+3.5,0);c.lineTo(x0+L,w/2);c.fill();
+    c.restore();return true;
+  }
   if(id==="wooden_dagger"||id==="wooden_longsword"){   // v2.5.1a 仮アイコン(木のソードと同配色)
     const L=id==="wooden_dagger"?8:20;
     c.save();c.translate(16,16);c.rotate(-Math.PI/4);
