@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>草原の冒険 - v2.3</title>
+<title>草原の冒険 - v2.6.7</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
@@ -22,13 +22,16 @@
   #aimstick[data-ch="2"] #aimknob { background:#8fcbffee; }
   #aimstick[data-ch="3"] #aimknob { background:#ffe27aee; }
   .abtn.on { filter:brightness(1.4); transform:scale(.94); }
-  #hpbox { position:absolute; left:12px; top:12px; width:min(190px,46vw); padding:6px 10px 8px; border:2px solid #d8c28b; border-radius:9px; background:#172b20e6; color:#fff3d1; font-weight:bold; font-size:13px; text-shadow:0 2px 2px #000; box-shadow:0 3px 12px #0004; }
+  #stagebox { position:absolute; left:12px; top:10px; width:min(190px,46vw); height:22px; display:flex; align-items:center; justify-content:center; border:2px solid #d8c28b; border-radius:9px; background:#172b20e6; color:#fff3d1cc; font-weight:bold; font-size:11px; letter-spacing:.08em; text-shadow:0 1px 2px #000; box-shadow:0 3px 12px #0004; pointer-events:none; white-space:nowrap; overflow:hidden; }
+  #hpbox { position:absolute; left:12px; top:34px; width:min(190px,46vw); padding:6px 10px 8px; border:2px solid #d8c28b; border-radius:9px; background:#172b20e6; color:#fff3d1; font-weight:bold; font-size:13px; text-shadow:0 2px 2px #000; box-shadow:0 3px 12px #0004; }
   #hpbar { height:10px; margin-top:4px; background:#000a; border-radius:5px; overflow:hidden; }
+  #coinbox { position:absolute; left:12px; top:92px; padding:4px 10px; border:2px solid #d8c28b; border-radius:9px; background:#172b20e6; color:#fff3d1; font-weight:bold; font-size:13px; text-shadow:0 2px 2px #000; box-shadow:0 3px 12px #0004; display:flex; align-items:center; gap:6px; pointer-events:none; }
+  #coinicon { width:12px; height:12px; border-radius:50%; background:#f2c94c; border:2px solid #b8860b; box-sizing:border-box; }
   #hpfill { height:100%; width:100%; background:#4cd964; }
   @media (pointer:coarse) { #joystick,#aimstick { display:block; } .abtn { display:flex; } }
 
   /* ---- v2.0 インベントリ ---- */
-  #invbtn { position:absolute; left:12px; top:156px; width:84px; height:40px; pointer-events:auto; touch-action:none; display:flex; align-items:center; justify-content:center; border:2px solid #d8c28b; border-radius:10px; background:#172b20dd; color:#fff3d1; font-weight:bold; font-size:13px; text-shadow:0 1px 2px #000; box-shadow:0 3px 10px #0006; }
+  #invbtn { position:absolute; left:12px; top:178px; width:84px; height:40px; pointer-events:auto; touch-action:none; display:flex; align-items:center; justify-content:center; border:2px solid #d8c28b; border-radius:10px; background:#172b20dd; color:#fff3d1; font-weight:bold; font-size:13px; text-shadow:0 1px 2px #000; box-shadow:0 3px 10px #0006; }
   #inv { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#000a; pointer-events:auto; touch-action:none; z-index:20; }
   #inv.open { display:flex; }
   #invpanel { --s:min(calc((100vw - 88px)/9),calc((100vh - 250px)/8),56px); padding:10px 12px 12px; border:2px solid #d8c28b; border-radius:12px; background:linear-gradient(145deg,#293c2cf4,#14271df4); color:#fff3d1; box-shadow:0 6px 24px #000a; max-width:96vw; max-height:98vh; overflow-y:auto; overscroll-behavior:contain; }
@@ -84,7 +87,7 @@
   .qs .lb { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font-size:10px; color:#fff9; pointer-events:none; }
   .qs.bad { animation:qsbad .25s; }
   @keyframes qsbad { 0%,100% { border-color:#d8c28b; filter:none; } 50% { border-color:#ff4a3a; filter:brightness(1.9); } }
-  #fxbox { position:absolute; left:104px; top:158px; display:flex; gap:6px; pointer-events:none; }
+  #fxbox { position:absolute; left:104px; top:180px; display:flex; gap:6px; pointer-events:none; }
   .fx { display:none; width:38px; flex-direction:column; align-items:center; gap:2px; padding:3px 2px; border:1px solid #d8c28b99; border-radius:7px; background:#172b20dd; font-size:10px; font-weight:bold; color:#fff; text-shadow:0 1px 2px #000; }
   .fx img { width:24px; height:24px; image-rendering:pixelated; }
   .fx .fxb { width:32px; height:5px; background:#000a; border-radius:3px; overflow:hidden; }
@@ -104,13 +107,83 @@
     #invinfo { min-height:36px; margin:4px 0; }
     #invbtns .ibtn { height:36px; padding:0 2px; font-size:12px; }
   }
+
+  /* ---- v2.5.5d-a ショップ画面の土台 ---- */
+  /* 仮設SHOPボタン(後で削除可。#shopdbg と 15_shop.js 末尾の仮設ブロックを消すだけ)。左HUD列のコイン表示とバッグボタンの間 */
+  #shopdbg { position:absolute; left:12px; top:132px; width:84px; height:36px; pointer-events:auto; touch-action:manipulation; display:flex; align-items:center; justify-content:center; border:2px solid #d8c28b; border-radius:10px; background:#5a3f1fdd; color:#fff3d1; font-weight:bold; font-size:13px; letter-spacing:.08em; text-shadow:0 1px 2px #000; box-shadow:0 3px 10px #0006; }
+  #shop { --vh:100vh; position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#000a; pointer-events:auto; touch-action:none; z-index:20; }
+  @supports (height:100dvh) { #shop { --vh:100dvh; } }
+  #shop.open { display:flex; }
+  #shoppanel { display:flex; flex-direction:column; gap:8px; width:min(96vw,560px); max-height:98vh; max-height:98dvh; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; padding:10px 12px 12px; border:2px solid #d8c28b; border-radius:12px; background:linear-gradient(145deg,#293c2cf4,#14271df4); color:#fff3d1; box-shadow:0 6px 24px #000a; }
+  #shophead { display:flex; align-items:center; gap:8px; }
+  #shoptitle { flex:1; text-align:center; font-weight:bold; color:#ffe39a; font-size:16px; }
+  .shbtn { height:40px; min-width:56px; padding:0 10px; border:2px solid #d8c28b; border-radius:8px; background:#2f5f3fcc; color:#fff3d1; font-weight:bold; font-size:13px; font-family:inherit; touch-action:manipulation; }
+  .shbtn:disabled { opacity:.4; }
+  #shopx { width:44px; min-width:44px; padding:0; background:#a83a2fcc; font-size:22px; line-height:1; }
+  #shopback.hide { visibility:hidden; }
+  .shview { display:none; }
+  .shview.on { display:block; }
+  #shpotion.on, #sharmor.on { display:flex; flex-direction:column; gap:8px; }
+  #shsel.on { display:flex; flex-direction:column; gap:10px; padding:6px 0; }
+  .shpick { height:56px; font-size:16px; }
+  /* ポーション屋: 3列(小・中・大)×3行(回復・移動速度・攻撃) */
+  .shelf { --c:max(30px,min(calc((100vw - 120px)/3.4),calc((var(--vh) - 250px)/3),72px)); display:grid; grid-template-columns:auto repeat(3,var(--c)); grid-auto-rows:auto; gap:4px; justify-content:center; align-items:center; }
+  .shlbl { font-size:11px; color:#ffe39acc; text-align:center; padding:0 4px; white-space:nowrap; }
+  .shcell { position:relative; width:var(--c); height:var(--c); padding:0; border:2px solid #6b5f3b; border-radius:6px; background:#0e1a12; display:flex; align-items:center; justify-content:center; touch-action:manipulation; font-family:inherit; }
+  .shcell.sel, .shitem.sel { border-color:#fff; box-shadow:0 0 10px #ffe39a; }
+  .shcell img { width:84%; height:84%; image-rendering:pixelated; pointer-events:none; }
+  /* 防具屋: 商品を横一列に3つ */
+  .shrow { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .shitem { height:clamp(64px,calc(var(--vh) - 300px),130px); padding:0; border:2px solid #6b5f3b; border-radius:8px; background:#0e1a12; color:#fff3d1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-family:inherit; font-size:12px; font-weight:bold; touch-action:manipulation; }
+  .shitem .ic { width:36%; aspect-ratio:1; border:2px dashed #fff5; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; opacity:.7; }
+  /* 買取屋: 左=コイン表示枠 / 矢印 / 右=売却用インベントリ 3列×6行 + 下部に確定ボタン */
+  #shbuyback.on { display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .shbb { --c:max(24px,min(56px,calc((100vw - 210px)/3),calc((var(--vh) - 235px)/6))); display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+  .shcoin { flex:1 1 0; min-width:0; max-width:200px; padding:10px 6px; border:2px solid #d8c28b; border-radius:10px; background:#172b20e6; text-align:center; font-weight:bold; font-size:13px; line-height:1.5; box-shadow:0 3px 12px #0004; }
+  .shcoin b { color:#ffd77a; font-size:16px; }
+  .sharrow { flex:none; width:36px; height:26px; }
+  .shgrid { flex:none; display:grid; grid-template-columns:repeat(3,var(--c)); gap:4px; }
+  .shslot { width:var(--c); height:var(--c); border:2px solid #6b5f3b; border-radius:6px; background:#0e1a12; }
+  #shbbok { min-width:120px; }
+  /* v2.5.5d-b 買取枠・通常インベントリ共通のマス(アイコン・個数・選択表示) */
+  #shbuyback { --s:max(22px,min(46px,calc((min(96vw,560px) - 72px)/9))); }
+  .shbb { --c:max(24px,min(52px,calc((100vw - 210px)/3),calc((var(--vh) - 235px - var(--s)*4)/6))); }
+  .shslot { position:relative; display:flex; align-items:center; justify-content:center; touch-action:manipulation; }
+  .shslot img { width:84%; height:84%; image-rendering:pixelated; pointer-events:none; }
+  .shslot .n { position:absolute; right:2px; bottom:0; font-size:10px; font-weight:bold; text-shadow:0 1px 2px #000,0 0 3px #000; pointer-events:none; }
+  .shslot.sel { border-color:#fff; box-shadow:0 0 10px #ffe39a; }
+  .shinvgrid { display:grid; grid-template-columns:repeat(9,var(--s)); gap:4px; justify-content:center; }
+  .shinvgrid .shslot { width:var(--s); height:var(--s); }
+  /* 共通の店主会話表示(将来 店主キャラ画像とセリフを差し込める) */
+  #shoptalk { display:flex; align-items:center; gap:8px; min-height:52px; padding:8px 10px; border:2px solid #d8c28b; border-radius:10px; background:#172b20f0; }
+  #shtportrait { flex:none; width:44px; height:44px; border:2px solid #6b5f3b; border-radius:6px; background:#0e1a12 center/contain no-repeat; image-rendering:pixelated; }
+  #shtportrait[hidden] { display:none; }
+  #shtbody { flex:1; min-width:0; font-size:12px; line-height:1.45; }
+  #shtname { font-weight:bold; color:#ffe39a; }
+  @media (orientation:landscape) and (max-height:520px) {
+    #shoppanel { gap:5px; padding:6px 10px 8px; }
+    #shop .shbtn { height:34px; } #shopx { width:36px; min-width:36px; font-size:18px; } .shpick { height:44px; }
+    .shelf { --c:max(28px,min(calc((100vw - 120px)/3.4),calc((var(--vh) - 195px)/3),72px)); }
+    .shitem { height:clamp(56px,calc(var(--vh) - 195px),110px); }
+    .shbb { --c:max(24px,min(52px,calc((100vw - 210px)/3),calc((var(--vh) - 165px - var(--s)*4)/6))); }
+    .shdetail { min-height:48px; padding:4px 8px; } .shcoin { padding:6px; }
+    #shoptalk { min-height:36px; padding:4px 8px; }
+  }
+  @media (hover:hover) and (pointer:fine) {
+    #shopdbg, #shop .shbtn, .shcell, .shitem { cursor:pointer; }
+    .shcell:hover, .shitem:hover { border-color:#c9b46a; }
+    .shslot:hover { border-color:#c9b46a; }
+    #shop .shbtn:hover:not(:disabled) { filter:brightness(1.18); }
+  }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
   <span id="coords" hidden></span>
+  <div id="stagebox"><span id="stagename">DEMO</span></div>
   <div id="hpbox"><div id="hptxt">HP 100 / 100</div><div id="hpbar"><div id="hpfill"></div></div></div>
+  <div id="coinbox"><span id="coinicon"></span><span id="cointxt">コイン 0</span></div>
   <div id="joystick"><div id="stick"></div></div>
   <div id="aimstick"><div id="aimknob"></div></div>
   <div id="dbtn" class="abtn">回避</div>
@@ -128,6 +201,35 @@
   <div id="fxbox"><div class="fx" data-k="spd"><img alt=""><div class="fxb"><div class="fxf"></div></div><span></span></div><div class="fx" data-k="atk"><img alt=""><div class="fxb"><div class="fxf"></div></div><span></span></div></div>
   <div id="psel"></div>
   <div id="wsel"></div>
+  <div id="shopdbg" role="button">SHOP</div>
+  <div id="shop"><div id="shoppanel">
+    <div id="shophead"><button class="shbtn" id="shopback">戻る</button><span id="shoptitle"></span><button class="shbtn" id="shopx" aria-label="閉じる">×</button></div>
+    <div id="shopbody">
+      <div class="shview" id="shsel">
+        <button class="shbtn shpick" data-shop="potion">ポーション屋</button>
+        <button class="shbtn shpick" data-shop="armor">防具屋</button>
+        <button class="shbtn shpick" data-shop="buyback">買取屋</button>
+      </div>
+      <div class="shview" id="shpotion">
+        <div class="shelf" id="shpotshelf"></div>
+        <div class="shdetail"><div class="shdtxt"><div class="shdname"></div><div class="shddesc"></div><div class="shdprice"></div></div><button class="shbtn shgo" disabled>購入</button></div>
+      </div>
+      <div class="shview" id="sharmor">
+        <div class="shrow" id="sharmrow"></div>
+        <div class="shdetail"><div class="shdtxt"><div class="shdname"></div><div class="shddesc"></div><div class="shdprice"></div></div><button class="shbtn shgo" disabled>購入</button></div>
+      </div>
+      <div class="shview" id="shbuyback">
+        <div class="shbb">
+          <div class="shcoin">買取価格 合計：<b id="shbbtotal">0</b>コイン</div>
+          <svg class="sharrow" viewBox="0 0 40 28" aria-hidden="true"><path d="M37 14H8M16 4L5 14l11 10" fill="none" stroke="#ffe39a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="shgrid" id="shbbgrid"></div>
+        </div>
+        <button class="shbtn" id="shbbok" disabled>確定</button>
+        <div class="shinvgrid" id="shbbinv"></div>
+      </div>
+    </div>
+    <div id="shoptalk"><div id="shtportrait" hidden></div><div id="shtbody"><div id="shtname"></div><div id="shttext"></div></div></div>
+  </div></div>
 </div>
 <script>
 (() => {
@@ -206,6 +308,79 @@ for(let i=0;i<90;i++){
 const decor=[];
 for(let i=0;i<600;i++) decor.push({x:rand()*WORLD.w,y:rand()*WORLD.h,t:rand(),s:1+rand()*2});
 
+// ---- v2.5.5c-c ステージ名(HP欄の上に表示)。将来はステージ切替時に STAGE.name を設定するだけで表示が切り替わる ----
+// 表示例: 通常ステージ "1-1" "1-2" / ボスステージ "BOSS STAGE"。現在はデモ版のため "DEMO"
+const STAGE={name:"DEMO"};
+function setStageName(name){STAGE.name=String(name);}
+// ---- v2.5.5c-b 宝箱(テスト用マップへの仮配置。開封状態は現在のプレイ中のみ保持) ----
+const CHEST={x:player.x+140,y:player.y-30,r:12,near:64,opened:false,msgT:0};
+const chestNear=()=>Math.hypot(player.x-CHEST.x,player.y-CHEST.y)<CHEST.near;
+const chestCanOpen=()=>!CHEST.opened&&!INV.open&&!isDead()&&chestNear();
+function openChest(){   // 1回だけ開封。満杯なら開封せず、空きを作って再挑戦できる
+  if(!chestCanOpen())return;
+  const r=giveChestWeapon();
+  if(r==="full"){CHEST.msgT=1.6;return;}
+  if(r!==true)return;
+  CHEST.opened=true;CHEST.msgT=0;sfx("pickup");
+  if(CHEST_LAST)noticeGot(CHEST_LAST.id,1,CHEST_LAST.uid);   // v2.5.5c-c 武器入手通知(正常に追加できた場合のみ)
+}
+addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==="e")openChest();});
+const _chestCv={};
+function chestSprite(open){   // 48x48のドット絵(外部画像なし・表示も48x48で等倍)。閉じた状態/開いた状態
+  const k=open?"o":"c";if(_chestCv[k])return _chestCv[k];
+  const cv=document.createElement("canvas");cv.width=cv.height=48;const c=cv.getContext("2d");
+  const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  const O="#2e1c0e",DD="#4a2e18",D="#6e4a2b",W="#8a5a2c",WL="#9c6733",L="#b57f43",LH="#cf9a5a",G="#e6b93a",GH="#f7d870",GD="#a8801f",GDD="#6e4f12",K="#1c1108";
+  const planks=(x,y,w,h,base,hi,lo,gr)=>{   // 縦板の木材: 板の継ぎ目(暗)と角のハイライト(明)、木目の短い線
+    R(base,x,y,w,h);
+    for(let xx=0;xx<w;xx++)for(let yy=0;yy<h;yy++){
+      const m=xx%8;
+      if(m===0){R(lo,x+xx,y+yy,1,1);continue;}
+      if(m===1){R(hi,x+xx,y+yy,1,1);continue;}
+      const v=(xx*37+yy*91+(xx>>3)*53+(yy>>3)*29)%19;
+      if(v===0&&yy<h-2)R(gr,x+xx,y+yy,1,2);else if(v===7&&m<6)R(gr,x+xx,y+yy,2,1);
+    }
+  };
+  const band=(x,y0,y1)=>{   // 金属の帯(縁取り・ハイライト・影・リベット)
+    const h=y1-y0;R(O,x-1,y0,1,h);R(O,x+6,y0,1,h);
+    R(GDD,x,y0,6,h);R(G,x+1,y0,4,h);R(GH,x+1,y0,1,h);R(GD,x+4,y0,1,h);
+    for(let y=y0+4;y<y1-3;y+=9){R(GDD,x+2,y,2,2);R(GH,x+2,y,1,1);}
+  };
+  const body=()=>{   // 箱の前面(閉・開で共通): 帯状の縁金具 + 板材 + 下側の影
+    R(GD,4,24,40,1);R(G,4,25,40,1);R(GDD,4,26,40,1);R(GH,4,24,40,0);
+    planks(4,27,40,17,D,W,DD,DD);
+    R(WL,4,27,40,1);R(DD,4,41,40,3);R(O,4,43,40,1);
+    R(GDD,4,39,4,5);R(G,5,40,2,3);R(GDD,40,39,4,5);R(G,41,40,2,3);   // 下の角金具
+  };
+  const plate=(top)=>{   // 錠前の座金
+    R(O,19,top-1,10,36-top+1);R(GDD,20,top,8,35-top);R(G,21,top+1,6,33-top);R(GH,21,top+1,6,1);R(GH,21,top+1,1,31-top);R(GD,26,top+1,1,33-top);
+  };
+  if(!open){
+    R(O,6,3,36,1);R(O,4,4,40,1);R(O,3,5,42,41);                       // 外形(上の角は丸く)
+    planks(4,5,40,18,W,LH,DD,DD);R(O,4,5,1,1);R(O,43,5,1,1);          // ふた
+    R(LH,6,5,36,1);R(L,5,6,38,1);R(D,4,19,40,2);R(DD,4,21,40,2);     // ふたの上面の光と下側の影
+    R(O,3,23,42,1);body();
+    band(9,5,43);band(33,5,43);
+    plate(20);R(K,22,26,4,2);R(K,23,28,2,4);R(GDD,21,33,1,1);R(GDD,26,33,1,1);   // 錠前と鍵穴
+  }else{
+    R(O,8,0,32,1);R(O,6,1,36,14);planks(7,1,34,12,W,LH,DD,DD);R(LH,9,1,30,1);R(DD,7,11,34,2);   // 持ち上がったふた(奥)
+    band(12,1,13);band(30,1,13);
+    R(O,3,15,42,31);R(K,4,16,40,8);                                    // 箱の外形と開口部(中は暗い)
+    R("#5a3f12",5,17,38,1);                                            // 開口部の奥の縁
+    R("#6b4a12",6,22,36,2);R("#8a6a1a",8,21,32,1);R("#c9a23a",10,20,28,1);R("#f5d66c",14,19,20,1);R("#fff3b0",19,19,8,1);   // 中の輝き(金貨の山)
+    for(let x=11;x<37;x+=5){R("#fff3b0",x,20,1,1);R("#8a6a1a",x+2,21,1,1);}
+    body();band(9,24,43);band(33,24,43);
+    plate(27);R(K,22,28,4,2);R(GDD,21,33,1,1);R(GDD,26,33,1,1);       // 開いた錠前
+  }
+  return _chestCv[k]=cv;
+}
+function drawChest(left,top){
+  const x=CHEST.x-left,y=CHEST.y-top;
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle="#00000030";ctx.beginPath();ctx.ellipse(x,y+9,18,6,0,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(chestSprite(CHEST.opened),Math.round(x-20),Math.round(y-31),40,40);   // 表示40x40(足元位置は従来と同じ)
+  ctx.restore();
+}
 const obsR=o=>o.type==="tree"?o.s*.52:o.s*.7;   // 障害物の当たり半径(衝突・視線判定で共通)
 const outW=(x,y)=>x<28||y<28||x>WORLD.w-28||y>WORLD.h-28;   // ワールド端の外か
 const kbStep=(t,dist,dur,dt)=>2*dist/dur*Math.max(0,1-t/dur)*dt;   // ノックバックの1フレーム移動量(距離dist/時間durで減速)
@@ -217,6 +392,7 @@ function collides(x,y,r=player.r,pl=true){
     if(Math.hypot(x-o.x,y-(o.y+o.s*.2))<r+rr) return true;
   }
   if(pl){for(const d of dummies){if(!d.alive)continue;const dn=Math.hypot(x-d.x,y-d.y);if(dn<r+CFG.dummy.r&&dn<Math.hypot(player.x-d.x,player.y-d.y)-1e-6)return true;}}
+  if(pl){const cn=Math.hypot(x-CHEST.x,y-CHEST.y);if(cn<r+CHEST.r&&cn<Math.hypot(player.x-CHEST.x,player.y-CHEST.y)-1e-6)return true;}   // v2.5.5c-b 宝箱は通れない
   if(pl){for(const e of enemies){if(!e.alive||!e.solid)continue;const dn=Math.hypot(x-e.x,y-e.y);if(dn<r+e.r&&dn<Math.hypot(player.x-e.x,player.y-e.y)-1e-6)return true;}}
   return false;
 }
@@ -256,6 +432,7 @@ function drawObstacle(o,left,top){
   if(o.type==="enemy"){o.ref.T.draw(o.ref,left,top);return;}
   const x=o.x-left,y=o.y-top,s=o.s;
   if(o.type==="dummy"){drawDummy(o.ref,left,top);return;}
+  if(o.type==="chest"){drawChest(left,top);return;}
   if(o.type==="flower"){
     ctx.fillStyle="#46743a";ctx.fillRect(x,y,2,5);
     ctx.fillStyle=o.tone||"#f5d66c";ctx.fillRect(x-2,y-2,5,4);return;
@@ -299,8 +476,8 @@ function drawPlayer(left,top){
     rect("#765039",bx-1,by+2,w+2,3);
     rect("#c49a5c",bx+(w>6?1:0),by+2,Math.max(2,w-3),1);
   };
-  const swBehind=Math.sin(P.sw)<-.25;
-  if(swBehind) drawSwordLocal();
+  const swBehind=Math.sin(canBow()?bowDrawAng():P.sw)<-.25;
+  if(meleeIsSpear()) drawSwordLocal(0); else if(swBehind) drawSwordLocal();   // 槍は柄・槍先(体の前/後ろに分けて描く)
   switch(dir){
     case 0: // 正面・下向き
       boot(-8,5+step); boot(2,5-step);
@@ -451,7 +628,7 @@ function drawPlayer(left,top){
       rect("#7f2028",7,-8,4,10); rect("#a92d35",8,-6,3,8);
       break;
   }
-  if(!swBehind) drawSwordLocal();
+  if(meleeIsSpear()) drawSwordLocal(1); else if(!swBehind) drawSwordLocal();   // 槍の腕と手は常に体の上
   ctx.restore();
 }
 
@@ -461,16 +638,16 @@ function drawPlayer(left,top){
    個別の見た目が必要なアイテムは PV_LOOK[id] に登録する(木のソードは専用ドット絵)。 */
 const PV_LOOK={
   wooden_sword:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:12,bw:3,bl:16,gx:10,gw:7},
-  wooden_dagger:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:9,gx:11,gw:5},
-  wooden_longsword:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7},
+  wooden_dagger:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:8,gx:11,gw:5},
+  wooden_longsword:{c:"#b9803f",c2:"#dba862",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:24,gx:10,gw:7},
   // v2.5.3 石剣: 刀身は石(灰色・削り出し)、柄・鍔は木製。寸法は対応する木剣と同一
-  stone_dagger:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:9,gx:11,gw:5},
+  stone_dagger:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:8,gx:11,gw:5},
   stone_sword:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:12,bw:3,bl:16,gx:10,gw:7},
-  stone_longsword:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7},
+  stone_longsword:{stone:1,c:"#8c9096",c2:"#c3c8cc",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:24,gx:10,gw:7},
   // v2.5.4b 鉄剣: 刀身は銀灰色の金属(明暗・ハイライト付き)、柄・鍔は木製。寸法は対応する木・石剣と同一
-  iron_dagger:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:9,gx:11,gw:5},
+  iron_dagger:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:13,bw:2,bl:8,gx:11,gw:5},
   iron_sword:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:12,bw:3,bl:16,gx:10,gw:7},
-  iron_longsword:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:25,gx:10,gw:7},
+  iron_longsword:{iron:1,c:"#b4bdc4",c2:"#eef2f5",grip:"#5a3a20",guard:"#8a5a2c",bx:11,bw:5,bl:24,gx:10,gw:7},
   // v2.5.5a ボロボロの剣: 錆びて欠けた鉄の刀身、擦り切れた柄・錆びた鍔。寸法は木のソードと同一
   ragged_sword:{ragged:1,c:"#868b91",c2:"#aeb3b7",grip:"#4d3a2a",guard:"#6a4a2c",bx:12,bw:3,bl:16,gx:10,gw:7}
 };
@@ -499,8 +676,45 @@ function drawPlayerPreview(cv,eq){
   // 頭防具(顔は隠さない)
   if(lh){R(lh.c,-9,-26,18,8);R(lh.c2,-8,-27,16,2);R(lh.c,-9,-19,3,7);R(lh.c,6,-19,3,7);}
   // 近接武器(右手): 刃・つば・柄
-  if(lm){
-    const bx=lm.bx!==undefined?lm.bx:12,bw=lm.bw||3,bl=lm.bl||16,gx=lm.gx!==undefined?lm.gx:10,gw=lm.gw||7;
+  if(lm&&WEAPON_STATS[eq.melee]&&WEAPON_STATS[eq.melee].kind==="spear"){   // v2.5.6 槍(木): 柄+槍先。先端の高さは剣と同じ式(射程-handR)で決める。槍先の幅・長さは判定と同じ比率
+    const ws=WEAPON_STATS[eq.melee],sc=16/PLAYER_W,tipY=1-(Math.round((ws.reach-CFG.handR)*sc)-8),hl=Math.max(3,Math.round(ws.tipW*SPEAR_HEAD_RATIO*sc)),hwid=Math.max(2,Math.round(ws.tipW*sc));
+    R("#5a3a20",13,tipY+hl,2,9-tipY-hl);R("#b57f43",13,tipY+hl,1,9-tipY-hl);   // 柄
+    if(ws.mat==="stone"){   // v2.5.16 石の槍先: 暗い縁取り+欠け(打ち欠き)+左明/右暗の面+斑点+柄との蔓の巻き。外形は木の槍先と同じ範囲内
+      for(let i=0;i<hl;i++){const w=Math.max(1,Math.round((i+1)/hl*hwid)),x0=14-(w>>1),chip=(i%3===1&&w>2),fw=chip?w-1:w;
+        R("#3a3f45",x0-1,tipY+i,1,1);R("#3a3f45",x0+fw,tipY+i,1,1);R("#8c9096",x0,tipY+i,fw,1);
+        if(fw>=2)R("#666c73",x0+fw-1,tipY+i,1,1);R("#c3c8cc",x0,tipY+i,1,1);
+        if(fw>=3&&i%2===0)R("#5f646b",x0+(fw>>1),tipY+i,1,1);}
+      R("#9a7a45",12,tipY+hl,4,1);R("#4b3a20",12,tipY+hl+1,4,1);   // 蔓の巻き(石の穂先を柄に固定)
+    }else if(ws.mat==="iron"){   // v2.5.18 鉄の槍先: 暗い輪郭+鉄の地色・左ハイライト・右の影・中央の稜線・反射+金属の袋穂。外形は木の槍先と同じ範囲
+      for(let i=0;i<hl;i++){const w=Math.max(1,Math.round((i+1)/hl*hwid)),x0=14-(w>>1),y=tipY+i;
+        R("#2f353b",x0-1,y,1,1);R("#2f353b",x0+w,y,1,1);R("#b4bdc4",x0,y,w,1);R("#eef2f5",x0,y,1,1);
+        if(w>=2)R("#6f7983",x0+w-1,y,1,1);if(w>=3)R("#8b959d",x0+(w>>1),y,1,1);if(i%4===1)R("#ffffff",x0,y,1,1);}
+      R("#dfe5e9",14,tipY,1,1);   // 鋭い切先
+      R("#d9e0e5",12,tipY+hl,1,1);R("#7d838c",13,tipY+hl,3,1);R("#2f353b",12,tipY+hl+1,4,1);   // 袋穂
+    }else for(let i=0;i<hl;i++){const w=Math.max(1,Math.round((i+1)/hl*hwid)),x0=14-(w>>1);R("#5a3a20",x0-1,tipY+i,w+2,1);R("#b9803f",x0,tipY+i,w,1);R("#dba862",x0,tipY+i,1,1);}   // 槍先(上が尖る)
+    // v2.5.7 腕と手: 肩当てから袖・前腕を下ろし、手が柄(x=13〜14)を握る(握り位置=手の位置。柄は手を通る)
+    R("#293b43",10,-8,4,3);R("#425d65",10,-8,1,3);R("#d9ad7e",12,-5,3,2);R("#4b3023",11,-3,5,4);R("#e7bd8b",12,-3,3,3);
+  }else if(lm&&WEAPON_STATS[eq.melee]&&WEAPON_STATS[eq.melee].kind==="hammer"){   // v2.6.4 木のハンマー: 柄+頭部(大きさは重量で変える)。腕と手は槍と同じ位置で柄を握る
+    const hk=HAMMER_LOOK[eq.melee]||HAMMER_LOOK.wooden_hammer,hl=Math.round(8+hk.dh*.7),hwp=hk.hw>=16?8:hk.hw>=12?7:5,hdp=hk.hd>=10?6:hk.hd>=8?5:4,top=9-hl,hx=15-hwp,hs=Math.max(11,hx+((hwp-2)>>1));   // 頭部(輪郭まで)が枠(右端x=16)に収まる大きさ
+    R("#5a3a20",hs,top,2,hl);R("#b57f43",hs,top,1,hl);   // 柄(手の位置x=12〜15を通る)
+    if(WEAPON_STATS[eq.melee].mat==="stone"){   // v2.6.5-B 石の頭部: 縁取り+石地+明暗+欠け+斑点+蔓の巻き(外形は木と同じ範囲)
+      R("#3a3f45",hx-1,top-hdp-1,hwp+2,hdp+2);R("#8c9096",hx,top-hdp,hwp,hdp);R("#c3c8cc",hx,top-hdp,hwp,1);R("#5d6268",hx,top-1,hwp,1);R("#aeb3b8",hx,top-hdp,1,hdp);R("#666c73",hx+hwp-1,top-hdp+1,1,hdp-1);
+      R("#3a3f45",hx+hwp-1,top-hdp,1,1);R("#d0d4d7",hx+1,top-hdp+1,1,1);if(hwp>=7){R("#5f646b",hx+3,top-hdp+2,1,1);R("#3a3f45",hx,top-1,1,1);}
+      R("#9a7a45",hs-1,top-1,4,1);   // 蔓の巻き
+    }else if(WEAPON_STATS[eq.melee].mat==="iron"){   // v2.6.7 鉄の頭部: 暗い鋼の縁取り+銀灰の地色+上面ハイライト・下面の影+反射+金属の締め金(外形は木と同じ範囲)
+      R("#2a3037",hx-1,top-hdp-1,hwp+2,hdp+2);R("#aab3ba",hx,top-hdp,hwp,hdp);R("#eef3f6",hx,top-hdp,hwp,1);R("#5b6670",hx,top-1,hwp,1);R("#d4dce1",hx,top-hdp,1,hdp);R("#6a757f",hx+hwp-1,top-hdp+1,1,hdp-1);
+      R("#ffffff",hx+1,top-hdp,1,1);if(hwp>=7)R("#7d8890",hx+2,top-hdp+2,Math.max(1,hwp-4),1);
+      R("#3a424a",hs-1,top-1,4,1);   // 鉄の締め金
+    }else{R("#4a2f1b",hx-1,top-hdp-1,hwp+2,hdp+2);R("#b9803f",hx,top-hdp,hwp,hdp);R("#dba862",hx,top-hdp,hwp,1);R("#8f5f2e",hx,top-1,hwp,1);R("#dba862",hx,top-hdp,1,hdp);R("#a56f35",hx+2,top-hdp+2,Math.max(1,hwp-4),1);}   // 頭部
+    R("#293b43",10,-8,4,3);R("#425d65",10,-8,1,3);R("#d9ad7e",12,-5,3,2);R("#4b3023",11,-3,5,4);R("#e7bd8b",12,-3,3,3);
+  }else if(lm&&isKnuckle(eq.melee)){   // v2.7.3 ナックル: 右手の位置に拳(素材色・重量で大きさ)を表示
+    const K=KNUCKLE_STATS[eq.melee],pal=KN_PAL[K.mat],s=K.fr+2;
+    R("#c99a62",10,2,4,3);R(pal[0],11,0,s*2+2,s*2+2);R(pal[1],12,1,s*2,s*2);R(pal[2],12,1,s*2,1);R(pal[3],12,s*2,s*2,1);
+    if(K.mat==="stone"){R("#d0d4d7",14,3,1,1);}else if(K.mat==="iron"){R("#ffffff",14,2,1,1);R(pal[2],11+s*2,3,1,2);}else{R(pal[3],14,1,1,s*2);}
+  }else if(lm){
+    const bx=lm.bx!==undefined?lm.bx:12,bw=lm.bw||3,bl0=lm.bl||16,gx=lm.gx!==undefined?lm.gx:10,gw=lm.gw||7;
+    // v2.5.5a-fix7 剣先を武器種の設定射程に一致させる: 柄尻(y=8)から剣先までの長さ=(射程-handR)×模式図の縮尺(胴幅16÷PLAYER_W)。判定側の値は変更しない
+    const ws=WEAPON_STATS[eq.melee],bl=ws?Math.round((PLAYER_W*WEAPON_RANGE[ws.kind]-CFG.handR)*16/PLAYER_W)-8:bl0;
     R(lm.grip||"#5a3a20",12,3,3,5);R(lm.guard||lm.c2,gx,1,gw,2);
     if(lm.stone){   // v2.5.3 石の刀身: 行ごとに欠け・凹凸を付け、明暗と斑点で質感を出す(長さ・幅は木剣と同一)
       const hs=n=>((n*37+11)%7);
@@ -533,9 +747,10 @@ function drawPlayerPreview(cv,eq){
       R("#2b2622",bx,-bl,bw-1,1);R("#7a3f1f",bx,-bl+1,1,1);R("#2b2622",bx+bw-1,-bl+1,1,1);   // 斜めに欠けた切先
       R("#4a3424",12,3,3,1);R("#2e241b",12,5,3,1);R("#6a5440",13,4,1,1);R("#2b2622",11,6,1,1);   // 擦り切れた柄の巻き
       R("#a0522d",gx+1,1,2,2);R("#7a3f1f",gx+gw-2,1,1,2);                                          // 鍔の錆び
-    }else if(lm.iron){   // v2.5.4b 鉄の刀身: まっすぐな縁・左のハイライト・右の影・中央の樋(ひ)・白い反射で金属感を出す(長さ・幅は木・石剣と同一)
-      for(let i=0;i<bl;i++){
-        const y=1-bl+i;
+    }else if(lm.iron){const bi=bl-1;   // 鉄は切先の列が1つ上に出るため刀身を1列短くし、剣先の位置を他素材と揃える
+        // v2.5.4b 鉄の刀身: まっすぐな縁・左のハイライト・右の影・中央の樋(ひ)・白い反射で金属感を出す(長さ・幅は木・石剣と同一)
+      for(let i=0;i<bi;i++){
+        const y=1-bi+i;
         R("#2f353b",bx-1,y,1,1);R("#2f353b",bx+bw,y,1,1);        // 輪郭
         R("#b4bdc4",bx,y,bw,1);                                   // 鉄の地色
         R("#eef2f5",bx,y,1,1);                                    // 左のハイライト
@@ -545,14 +760,16 @@ function drawPlayerPreview(cv,eq){
         if(i%6===2)R("#ffffff",bx,y,1,1);                         // 反射のきらめき
       }
       const tw=Math.max(1,bw-2),tx=bx+((bw-tw)>>1);
-      R("#2f353b",tx,-bl-1,tw,1);R("#dfe5e9",tx,-bl,tw,1);          // 鋭い切先
-      if(bw>=3){R("#2f353b",bx,-bl,1,1);R("#2f353b",bx+bw-1,-bl,1,1);}
+      R("#2f353b",tx,-bi-1,tw,1);R("#dfe5e9",tx,-bi,tw,1);          // 鋭い切先
+      if(bw>=3){R("#2f353b",bx,-bi,1,1);R("#2f353b",bx+bw-1,-bi,1,1);}
     }else{
       R(lm.c,bx,1-bl,bw,bl);R(lm.c2,bx,1-bl,1,bl);R(lm.c,bx+(bw>>1),-bl,1,1);
     }
   }
   // 遠距離武器(左手): 弓
-  if(lr){R(lr.c,-16,-16,2,3);R(lr.c,-17,-13,2,10);R(lr.c,-16,-3,2,3);R("#e8e0c0",-14,-14,1,12);}
+  const bw=BOW_STATS[eq.ranged];
+  if(bw){c.save();c.translate(-11.5,-8);c.scale(-1,1);drawBowBody(c,bw,bowHalfLen(bw),0);c.restore();}   // v2.8.9 弓: ゲーム画面と同じ形・色
+  else if(lr){R(lr.c,-16,-16,2,3);R(lr.c,-17,-13,2,10);R(lr.c,-16,-3,2,3);R("#e8e0c0",-14,-14,1,12);}
   c.restore();
 }
 function pvRefresh(){
@@ -565,7 +782,7 @@ const TAU=Math.PI*2, DEG=Math.PI/180;
 const nrm=a=>{a%=TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;return a;};
 const lerpA=(a,b,k)=>a+nrm(b-a)*k;
 // ---- 武器種ごとの通常攻撃射程(キャラクター幅の倍率。素材では変化しない) ----
-const WEAPON_RANGE={dagger:1.3,sword:1.8,longsword:2.3};
+const WEAPON_RANGE={dagger:1.3,sword:1.8,longsword:2.3,hammer:1.8};   // hammer=見た目(仮の剣状表示)用の参照値のみ。ハンマーの当たり判定は円形(hammerHits)
 const KB_BASE=46;                                    // ノックバック基準距離(px)。武器ごとの倍率(kbMul)を掛けて整数に丸める
 const PLAYER_W=25;                                   // 射程の基準になるキャラクター幅(px)
 const SWORD_BASE_TIP=PLAYER_W*WEAPON_RANGE.sword-7;   // 木のソードの刃先長(描画の基準。v2.5.1bの見た目を維持)
@@ -586,6 +803,107 @@ WEAPON_STATS.iron_sword=Object.assign({},WEAPON_STATS.stone_sword,{atk:WEAPON_ST
 WEAPON_STATS.iron_longsword=Object.assign({},WEAPON_STATS.stone_longsword,{atk:WEAPON_STATS.stone_longsword.atk+5,mat:"iron"});   // 25
 // ---- v2.5.5a ボロボロの剣(チュートリアル専用): 木のソードの性能をそのまま引き継ぎ、攻撃力のみ3(mat=素材。攻撃音の切替に使用) ----
 WEAPON_STATS.ragged_sword=Object.assign({},WEAPON_STATS.wooden_sword,{atk:3,mat:"ragged"});   // 3
+// ---- v2.5.6 木の槍3種(通常攻撃のみ): reach=プレイヤー中心から槍先の先端までの距離(px) / tipW=槍先の幅(px・当たり判定と描画で共通) / swing=total=突き動作時間(独立クールダウンなし)。
+//      v2.5.7 チャージ突進を追加: s1=第1段階までの溜め時間 / s2=第1→第2段階の追加時間(同値) / dashSpd=突進速度(通常移動速度の倍率) / dashKb=突進攻撃のノックバック倍率(基準KB_BASEに掛ける)。回転・石鉄素材は未実装。
+//      spdCharge(長押し中の移動速度)は仕様未指定のため同重量の剣(.10/.05/0)に合わせている ----
+const SPEAR_HEAD_RATIO=2, SPEAR_PULL=34, SPEAR_REST=20, SPEAR_OFF=5, SPEAR_DASH_DIST=50;   // 槍先の長さ=幅×2 / 構え(長押し)時に槍先を引く量 / 通常時に槍先を引く量 / 槍を握る側(右手側)へ軸をずらす量(描画と判定で共通) / 突進距離(px)
+WEAPON_STATS.light_spear={kind:"spear",atk:8,total:.35,swing:.35,s1:.85,s2:.85,spdCharge:.15,spdAtk:.20,kbMul:.8,dashSpd:1.8,dashKb:1.0,reach:50,tipW:5,sndKind:"dagger",mat:"wood"};
+WEAPON_STATS.spear={kind:"spear",atk:11,total:.5,swing:.5,s1:1.1,s2:1.1,spdCharge:.10,spdAtk:.15,kbMul:1.1,dashSpd:1.5,dashKb:1.3,reach:60,tipW:6,sndKind:"sword",mat:"wood"};
+WEAPON_STATS.great_spear={kind:"spear",atk:16,total:.75,swing:.75,s1:1.35,s2:1.35,spdCharge:.05,spdAtk:.10,kbMul:1.4,dashSpd:1.2,dashKb:1.6,reach:70,tipW:7,sndKind:"longsword",mat:"wood"};
+// ---- 石の槍3種: 同重量の木の槍の性能をそのまま引き継ぎ、攻撃力のみ+5(mat=素材。見た目・攻撃音の切替に使用) ----
+WEAPON_STATS.stone_light_spear=Object.assign({},WEAPON_STATS.light_spear,{atk:WEAPON_STATS.light_spear.atk+5,mat:"stone"});   // 13
+WEAPON_STATS.stone_spear=Object.assign({},WEAPON_STATS.spear,{atk:WEAPON_STATS.spear.atk+5,mat:"stone"});   // 16
+WEAPON_STATS.stone_great_spear=Object.assign({},WEAPON_STATS.great_spear,{atk:WEAPON_STATS.great_spear.atk+5,mat:"stone"});   // 21
+// ---- 鉄の槍3種: 同重量の石の槍の性能をそのまま引き継ぎ、攻撃力のみ+5(mat=素材) ----
+WEAPON_STATS.iron_light_spear=Object.assign({},WEAPON_STATS.stone_light_spear,{atk:WEAPON_STATS.stone_light_spear.atk+5,mat:"iron"});   // 18
+WEAPON_STATS.iron_spear=Object.assign({},WEAPON_STATS.stone_spear,{atk:WEAPON_STATS.stone_spear.atk+5,mat:"iron"});   // 21
+WEAPON_STATS.iron_great_spear=Object.assign({},WEAPON_STATS.stone_great_spear,{atk:WEAPON_STATS.stone_great_spear.atk+5,mat:"iron"});   // 26
+// ---- v2.6.3 木のハンマー3種の攻撃性能: 円形の範囲攻撃。atk=基本ダメージ / total=通常攻撃時間 / swing=振り動作時間(total×0.75) / s1,s2=溜め第1・第2段階の時間 / spdAtk,spdCharge=攻撃中・溜め中の移動速度(通常=1) /
+//      kbMul,kbMulCh=ノックバック倍率(通常・溜め) / hr,hrCh=円形判定の半径(通常・溜め2段階目。v2.7.9 溜めは通常+4px)。溜め倍率はCFG.mult1/mult2を共用。reachは仮表示(剣状)用で判定には使わない ----
+const HAMMER_BODY_R=11, HAMMER_GAP=7, HAMMER_CH_FWD=2, HAMMER_HIT0=.6, HAMMER_HIT1=.8;   // プレイヤー体半径(体幅22px) / 判定中心=半径+7(体との重なり4px) / 溜め攻撃は中心を前へ2px / 判定が有効な振りの進行度(0〜1)
+WEAPON_STATS.wooden_light_hammer={kind:"hammer",atk:10,total:.5,swing:.375,s1:1,s2:1,spdCharge:.05,spdAtk:.10,kbMul:1,kbMulCh:1.2,hr:12,hrCh:16,reach:PLAYER_W*WEAPON_RANGE.hammer,mat:"wood"};
+WEAPON_STATS.wooden_hammer={kind:"hammer",atk:13,total:.65,swing:.4875,s1:1.25,s2:1.25,spdCharge:0,spdAtk:.05,kbMul:1.3,kbMulCh:1.5,hr:15,hrCh:19,reach:PLAYER_W*WEAPON_RANGE.hammer,mat:"wood"};
+WEAPON_STATS.wooden_heavy_hammer={kind:"hammer",atk:18,total:.9,swing:.675,s1:1.5,s2:1.5,spdCharge:0,spdAtk:0,kbMul:1.6,kbMulCh:1.8,hr:18,hrCh:22,reach:PLAYER_W*WEAPON_RANGE.hammer,mat:"wood"};
+// v2.6.5 石のハンマー3種: 木のハンマーの性能をそのまま引き継ぎ、攻撃力だけ+5(15 / 18 / 23)
+WEAPON_STATS.stone_light_hammer=Object.assign({},WEAPON_STATS.wooden_light_hammer,{atk:WEAPON_STATS.wooden_light_hammer.atk+5,mat:"stone"});   // 15
+WEAPON_STATS.stone_hammer=Object.assign({},WEAPON_STATS.wooden_hammer,{atk:WEAPON_STATS.wooden_hammer.atk+5,mat:"stone"});   // 18
+WEAPON_STATS.stone_heavy_hammer=Object.assign({},WEAPON_STATS.wooden_heavy_hammer,{atk:WEAPON_STATS.wooden_heavy_hammer.atk+5,mat:"stone"});   // 23
+// v2.6.6 鉄のハンマー3種: 石のハンマーの性能をそのまま引き継ぎ、攻撃力だけ+5(20 / 23 / 28)。見た目・効果音は鉄専用(v2.6.7 Part 3-B)
+WEAPON_STATS.iron_light_hammer=Object.assign({},WEAPON_STATS.stone_light_hammer,{atk:WEAPON_STATS.stone_light_hammer.atk+5,mat:"iron"});   // 20
+WEAPON_STATS.iron_hammer=Object.assign({},WEAPON_STATS.stone_hammer,{atk:WEAPON_STATS.stone_hammer.atk+5,mat:"iron"});   // 23
+WEAPON_STATS.iron_heavy_hammer=Object.assign({},WEAPON_STATS.stone_heavy_hammer,{atk:WEAPON_STATS.stone_heavy_hammer.atk+5,mat:"iron"});   // 28
+// ---- v2.7.1 ナックル9種の性能データ(登録のみ。通常攻撃・溜め攻撃・描画・効果音は後続Partで接続する) ----
+// 意図的に WEAPON_STATS とは別テーブルにしている(WEAPON_STATSに入れると既存の剣・槍・ハンマーの攻撃処理・描画が参照してしまうため)。
+// total=通常攻撃時間(攻撃間隔を含む。別クールダウンは持たない) / atk=通常攻撃ダメージ / kbMul=通常攻撃ノックバック倍率 /
+// spdAtk=通常攻撃中の移動速度(通常=1。残る割合) / spdCharge=溜め中の移動速度(同) / rangeMul=射程倍率(PLAYER_W基準) / reach=射程(px) /
+// arcHalfDeg=扇形の片側角度(左右それぞれ。合計=arcDeg)
+const KNUCKLE_WEIGHT_STATS={   // 重量ごとの共通性能
+  light:{total:.10,kbMul:.5,spdAtk:.25,spdCharge:.20,rangeMul:.8,fr:4,s1:.50,s2:1.00,chD:.16},   // fr=拳の当たり判定(円)の半径px。拳の描画と共通(v2.7.3)
+  normal:{total:.25,kbMul:.7,spdAtk:.20,spdCharge:.15,rangeMul:1.0,fr:5,s1:.75,s2:1.50,chD:.22},   // v2.7.4 s1/s2=溜め第1/第2段階に到達する溜め時間(秒・累計。最大溜め時間=s2) / chD=溜め攻撃の1発あたりの拳の動作時間(秒)
+  heavy:{total:.50,kbMul:.9,spdAtk:.15,spdCharge:.10,rangeMul:1.2,fr:6,s1:1.00,s2:2.00,chD:.32}
+};
+const KN_CH_GAP=.7;   // v2.7.4 溜め攻撃: 2発目は1発目の動作の70%の時点で開始(1発目の引き戻しを途中で切って自然につなぐ)。全体=chD×(KN_CH_GAP+1)
+const KNUCKLE_ATK={leather:{light:5,normal:7,heavy:10},stone:{light:10,normal:12,heavy:15},iron:{light:15,normal:17,heavy:20}};   // 素材×重量の通常攻撃ダメージ
+const KNUCKLE_IDS={   // 素材×重量→アイテムID(命名: <素材>_<knuckle|fist_guard|heavy_knuckle>)
+  leather:{light:"leather_knuckle",normal:"leather_fist_guard",heavy:"leather_heavy_knuckle"},
+  stone:{light:"stone_knuckle",normal:"stone_fist_guard",heavy:"stone_heavy_knuckle"},
+  iron:{light:"iron_knuckle",normal:"iron_fist_guard",heavy:"iron_heavy_knuckle"}
+};
+const KNUCKLE_STATS={};
+for(const m of Object.keys(KNUCKLE_IDS))for(const w of Object.keys(KNUCKLE_IDS[m])){const ws=KNUCKLE_WEIGHT_STATS[w];
+  KNUCKLE_STATS[KNUCKLE_IDS[m][w]]=Object.assign({kind:"knuckle",mat:m,weight:w,atk:KNUCKLE_ATK[m][w],reach:PLAYER_W*ws.rangeMul,arcHalfDeg:30,arcDeg:60,kbMulCh:ws.kbMul+.4},ws);}   // v2.7.4 kbMulCh=溜め攻撃(2発目)のノックバック倍率=通常+0.4   // v2.7.3 reach=拳の先端までの射程=攻撃予測扇の半径(20/25/30px) / 予測扇は全重量60°(左右30°)。予測表示専用で当たり判定には使わない(判定は拳の円)
+const isKnuckle=id=>!!KNUCKLE_STATS[id];
+// ---- v2.8.0 弓9種+ボロボロの弓のデータ(登録のみ。攻撃処理・矢・溜め・アニメーションは後続Partで実装) ----
+// 意図的に WEAPON_STATS とは別テーブル(WEAPON_STATSに入れると近接武器の処理が参照してしまうため)。攻撃時間・射程・矢速・溜め倍率は未登録。
+// 素材ごとの攻撃力: 木=基準 / 古木=木+3 / 黒木=木+6
+const BOW_ATK={wood:{light:4,normal:6,heavy:8},ancient_wood:{light:7,normal:9,heavy:11},black_wood:{light:10,normal:12,heavy:14}};   // 素材×重量の攻撃力
+const BOW_IDS={   // 素材×重量→アイテムID(軽量=ショートボウ / 中量=ボウ / 重量=ロングボウ)
+  wood:{light:"wooden_short_bow",normal:"wooden_bow",heavy:"wooden_long_bow"},
+  ancient_wood:{light:"ancient_short_bow",normal:"ancient_bow",heavy:"ancient_long_bow"},
+  black_wood:{light:"black_short_bow",normal:"black_bow",heavy:"black_long_bow"}
+};
+const BOW_STATS={};
+for(const m of Object.keys(BOW_IDS))for(const w of Object.keys(BOW_IDS[m]))BOW_STATS[BOW_IDS[m][w]]={kind:"bow",mat:m,weight:w,atk:BOW_ATK[m][w]};
+BOW_STATS.ragged_bow={kind:"bow",mat:"ragged",weight:"normal",atk:2};   // ボロボロの弓(チュートリアル入手・売却不可・宝箱抽選対象外)
+const isBow=id=>!!BOW_STATS[id];
+// ---- v2.8.1 弓の溜め・射程・溜め中の移動速度(矢の生成・飛行・命中はPart3以降) ----
+// 溜め段階: 0=通常射撃(溜めなし) / 1=1.25秒 / 2=合計2.5秒(最大。成立後は維持)。mult=攻撃力倍率 / rng2=溜め2の射程倍率(通常・溜め1は1.0)
+const BOW_CH={s1:1.25,s2:2.5,mult1:1.25,mult2:1.5,rng2:1.25};
+const BOW_RANGE={light:250,normal:350,heavy:450};      // 通常射撃・溜め1の射程(px。プレイヤー中心から。攻撃予測の長さと一致) 溜め2は×1.25
+const BOW_SPD_CH={light:.5,normal:.4,heavy:.3};        // 溜め中の移動速度(基本移動速度に対する割合)
+const BOW_PRED_W=6;                                     // 攻撃予測の帯の幅(px。表示専用)
+// ---- v2.8.2 弓Part3: 矢の基本データ。速度は溜め段階・素材で変えない / 当たり判定幅は6px固定 / ノックバック倍率=[通常射撃, 溜め攻撃(溜め1・2)](溜めは通常+0.2倍) ----
+const BOW_ARROW_SPD={light:300,normal:400,heavy:500};   // 矢の速度(px/s)
+const BOW_ARROW_W=6;                                     // 矢の当たり判定の幅(px)
+const BOW_KB={light:[.3,.5],normal:[.4,.6],heavy:[.5,.7]};
+const ARROW_LEN=18,ARROW_MUZZLE=10,ARROW_LIE=.3,ARROW_FALL_H=9;   // 矢の描画長 / 手元の発射位置(プレイヤー中心から) / 落下後の表示時間(秒) / 落下の高さ(px)
+for(const id of Object.keys(BOW_STATS)){const b=BOW_STATS[id];b.range=BOW_RANGE[b.weight];b.spdCharge=BOW_SPD_CH[b.weight];b.arrowSpd=BOW_ARROW_SPD[b.weight];b.kbMul=BOW_KB[b.weight][0];b.kbMulCh=BOW_KB[b.weight][1];}
+// BOW=弓の入力・溜め状態(近接のPとは独立) / BOW.shot=離した瞬間に確定した射撃情報(Part3の矢生成が参照。shotIdは射撃ごとに増える)
+const BOW={btn:false,src:"",t:0,stage:0,aim:Math.PI/2,spd:1,shot:null,shotId:0,cd:0};
+const ARROWS=[];let ARR_CTX=null;   // v2.8.2 飛行中・落下中の矢 / 矢が命中処理を呼んでいる間だけ入る命中情報(ダメージ・ノックバックを矢用に切り替える)
+const bowStageMult=s=>s>=2?BOW_CH.mult2:s===1?BOW_CH.mult1:1;
+const bowStageRange=(id,s)=>BOW_STATS[id].range*(s>=2?BOW_CH.rng2:1);
+const meleeIsKnuckle=()=>isKnuckle(EQ.melee);   // 装備中の近接武器がナックルか(v2.7.3)
+// ---- v2.7.3 ナックル通常攻撃: KN_REST=構え(引き戻し位置)の体中心からの距離 / KN_LAT=左右の拳の横ずれ / KN_EXT=攻撃時間のうち拳を伸ばす割合(素早く伸ばしてゆっくり引き戻す) ----
+const KN_REST=9, KN_LAT=5, KN_EXT=.3;
+const KN_PRED_SIZE={light:20,normal:25,heavy:30};   // v2.7.5 ナックル攻撃予測の長方形の長さ=幅(px)。予測表示専用
+const KN_PAL={   // 素材ごとの拳の配色 [輪郭,地色,明部,暗部]
+  leather:["#3b2412","#8a5a2c","#b57f43","#5a3a20"],
+  stone:["#3a3f45","#8c9096","#c3c8cc","#5d6268"],
+  iron:["#2a3037","#aab3ba","#eef3f6","#5b6670"]
+};
+const meleeIsHammer=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.kind==="hammer";};   // 装備中の近接武器がハンマーか
+// ---- v2.6.4 木のハンマー3種の見た目・モーション・効果音(性能・判定は変更しない) ----
+// dh=手の位置から頭部の中心までの距離(px。判定円の中心=体の中心から hr+7 に頭部が来るよう、handR(7)を引いた値) / hd=頭部の奥行(柄方向) / hw=頭部の幅(柄と直角) / ht=柄の太さ / bt=手より後ろ(柄尻側)の長さ /
+// K=振りかぶりの大きさ(rad) / rE=通常攻撃で振りかぶりが終わる進行度(0〜1。重いほど遅い) / lift=振りかぶりで手を持ち上げる量(px) / snd=効果音の d:長さ v:音量 p:音の高さ
+const HAMMER_LOOK={
+  wooden_light_hammer:{dh:12,hd:6,hw:8,ht:2,bt:4,K:1.75,rE:.26,lift:4,snd:{d:.75,v:.85,p:1.3}},
+  wooden_hammer:{dh:15,hd:8,hw:12,ht:3,bt:4,K:2,rE:.32,lift:5,snd:{d:1,v:1,p:1}},
+  wooden_heavy_hammer:{dh:18,hd:10,hw:16,ht:4,bt:5,K:2.25,rE:.4,lift:6,snd:{d:1.3,v:1.25,p:.72}}
+};
+HAMMER_LOOK.stone_light_hammer=HAMMER_LOOK.wooden_light_hammer;HAMMER_LOOK.stone_hammer=HAMMER_LOOK.wooden_hammer;HAMMER_LOOK.stone_heavy_hammer=HAMMER_LOOK.wooden_heavy_hammer;HAMMER_LOOK.iron_light_hammer=HAMMER_LOOK.wooden_light_hammer;HAMMER_LOOK.iron_hammer=HAMMER_LOOK.wooden_hammer;HAMMER_LOOK.iron_heavy_hammer=HAMMER_LOOK.wooden_heavy_hammer;   // v2.6.5 石のハンマーは木と同じ寸法・モーションを使う(頭部の大きさの差を維持)。v2.6.5-B: 見た目の質感(石)と効果音(hammerSnd)だけ石専用
+const hmLook=()=>HAMMER_LOOK[EQ.melee]||HAMMER_LOOK.wooden_hammer;
+const meleeIsSpear=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.kind==="spear";};   // 装備中の近接武器が槍か
 const meleeIsRagged=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.mat==="ragged";};   // 装備中の近接武器がボロボロの剣か
 const meleeIsIron=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.mat==="iron";};   // 装備中の近接武器が鉄素材か
 const meleeIsStone=()=>{const w=WEAPON_STATS[EQ.melee];return !!w&&w.mat==="stone";};   // 装備中の近接武器が石素材か   // spdCharge=溜め中の移動速度(通常=1) / spdAtk=攻撃中(斬り・回転斬り)の移動速度 / kbMul=ノックバック距離倍率
@@ -593,19 +911,29 @@ let curWeaponId=null;
 function applyWeaponStats(){   // 装備中の近接武器から性能を決定(装備変更後の最初の呼び出しで即時反映)
   const id=EQ.melee;
   if(!id||id===curWeaponId)return;
+  const kn=KNUCKLE_STATS[id];
+  if(kn){   // v2.7.3 ナックル通常攻撃 / v2.7.4 溜め攻撃(溜め時間=s1/s2・溜め中の移動速度=spdCharge。通常攻撃の値は変更しない)
+    curWeaponId=id;
+    CFG.atk=kn.atk;CFG.attackTotal=kn.total;CFG.swingDur=kn.total;
+    CFG.chargeS1=kn.s1;CFG.chargeS2=kn.s2;CFG.spdCharge=kn.spdCharge;CFG.spdAtk=kn.spdAtk;
+    CFG.kb.dist=Math.round(KB_BASE*kn.kbMul);
+    REACH=kn.reach;CFG.tipLen=REACH-CFG.handR;CFG.trailOut=REACH;
+    return;
+  }
   const w=WEAPON_STATS[id];if(!w)return;   // 対象外の武器は現在の性能を変更しない
   curWeaponId=id;
   CFG.atk=w.atk;CFG.attackTotal=w.total;CFG.swingDur=w.swing;
   CFG.chargeS1=w.s1;CFG.chargeS2=w.s1+w.s2;
   CFG.spdCharge=w.spdCharge;CFG.spdAtk=w.spdAtk;
   CFG.kb.dist=Math.round(KB_BASE*w.kbMul);   // 通常攻撃のノックバック距離(ダミー・通常敵共通): 32 / 46 / 60
-  REACH=PLAYER_W*WEAPON_RANGE[w.kind];CFG.tipLen=REACH-CFG.handR;CFG.trailOut=REACH;
+  REACH=(w.reach!==undefined)?w.reach:PLAYER_W*WEAPON_RANGE[w.kind];CFG.tipLen=REACH-CFG.handR;CFG.trailOut=REACH;   // 槍は武器ごとの絶対リーチ(reach)を使う
+  if(w.kind==="spear")P.spD=REACH-SPEAR_REST;   // 槍は通常の構え位置から開始
 }
 // ---- 調整用パラメータ ----
 const CFG={
   // 木のソード(確定値)
   atk:10, arcDeg:120, attackTotal:0.4, swingDur:0.3, blendFrac:0.2,
-  chargeS1:1.0, chargeS2:2.0, mult1:1.25, mult2:2.0,
+  chargeS1:1.0, chargeS2:2.0, mult1:1.25, mult2:1.5, /*v2.6.9 mult2 2.0→1.5(全武器共通)*/
   spdAtk:0.10, spdCharge:0.05,
   spinDur:0.4,                       // 回転斬り所要時間
   handR:7, tipLen:REACH-7, trailIn:18, trailOut:REACH,
@@ -620,11 +948,11 @@ const CFG={
   fx:{trailLife:0.18,spinLife:0.32,alpha:0.6,rangeAlpha:0.10},
   dodge:{dur:0.28,mult:1.8,cd:1.5,inv:0.15}   // inv=回避開始直後の無敵時間
 };
-const P={state:"idle",t:0,side:1,sgn:1,aim:Math.PI/2,body:Math.PI/2,sw:null,prev:null,a0:0,base:0,off:0,
+const P={state:"idle",nm:1,t:0,side:1,sgn:1,aim:Math.PI/2,body:Math.PI/2,sw:null,prev:null,a0:0,base:0,off:0,
   src:"",lockOn:false,lockAim:0,stage:0,mult:1,id:0,invT:0,invUntil:0,latch:false,btn:false,buf:0,dodgeT:0,dodgeCd:0,dvx:0,dvy:1,lastDx:0,lastDy:0,
-  mx:0,my:0,mouseAt:-99,stickOn:false};
+  mx:0,my:0,mouseAt:-99,stickOn:false,spD:0,spA:0,spPrev:0,sp0:0,dash:null,hl:0};   // spD=槍先の距離 / spA=突きの方向 / spPrev・sp0=突き開始時・前フレームの槍先距離 / dash=槍の突進攻撃中の状態(なければnull)
 // ---- 効果音 ----
-let AC=null,lastHitSnd=0;
+let AC=null,lastHitSnd=0,lastArrSnd=-9;
 function unlockAudio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();}catch(e){}}
 function noise(dur,vol,freq,q=1){
   const n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
@@ -641,13 +969,17 @@ function tone(type,f0,f1,dur,vol){
 // 木=軽い風切り+乾いた木の打音 / 石=ザラつく摩擦+重く鈍い打音 / 鉄=鋭い金属音+澄んだ余韻 / ボロボロ=軋み+ガタつき+濁って不安定な金属音
 function swordSnd(spin){
   const w=WEAPON_STATS[EQ.melee];if(!w)return;
-  const k=w.kind,W=k==="dagger"?{d:.7,v:.8,p:1.2}:k==="longsword"?{d:1.4,v:1.2,p:.82}:{d:1,v:1,p:1};   // 短く軽く高い / 標準 / 長く強く低い
+  const k=w.sndKind||w.kind,W=k==="dagger"?{d:.7,v:.8,p:1.2}:k==="longsword"?{d:1.4,v:1.2,p:.82}:{d:1,v:1,p:1};   // 短く軽く高い / 標準 / 長く強く低い
   const N=(dur,vol,f,q)=>noise(dur*W.d,vol*W.v,f*W.p,q),T=(ty,f0,f1,dur,vol)=>tone(ty,f0*W.p,f1*W.p,dur*W.d,vol*W.v);
   const later=(ms,fn)=>setTimeout(()=>{try{if(AC&&AC.state==="running")fn();}catch(e){}},ms*W.d);
   const r=Math.random(),m=w.mat||"wood";
   if(m==="wood"){
     if(!spin){N(.18,.17,1500+r*300,.7);later(70,()=>{T("triangle",560,300,.05,.13);N(.03,.14,2400,3);});}   // 軽い風切り+乾いた木の「コッ」
     else{N(.2,.2,1150+r*200,.6);}   // 短い風切り音のみ(打音なし)
+  }else if(m==="stone"&&w.kind==="spear"){   // v2.5.16 石の槍の通常攻撃音: 短い低めの風切り+硬く重い一撃(石の剣の音とは別)
+    N(.12,.15,850+r*120,1);later(45,()=>{T("triangle",190,70,.09,.17);N(.025,.1,2200,4);});
+  }else if(m==="iron"&&w.kind==="spear"){   // v2.5.18 鉄の槍の通常攻撃音: 鋭く高い風切り+先端の「キン」という金属音と澄んだ余韻(鉄剣とは別。長さは鉄剣の余韻より短い)
+    N(.11,.19,3100+r*350,1.6);T("sine",3000,2200,.09,.045);later(35,()=>{N(.025,.13,6500,7);T("sine",3700,3650,.24,.045);T("sine",5550,5500,.15,.022);});
   }else if(m==="stone"){
     if(!spin){N(.28,.2,650+r*150,.9);for(let i=0;i<3;i++)later(i*50,()=>N(.07,.12,1800+Math.random()*1400,1.5));later(110,()=>{T("triangle",140,60,.16,.2);N(.05,.14,420,2);});}   // 低い風切り+ザラつく摩擦+重く鈍い打音
     else{N(.24,.22,600,.8);for(let i=0;i<3;i++)later(i*55,()=>N(.06,.11,1600+Math.random()*1600,1.5));}   // 短い石の摩擦音のみ(打音なし)
@@ -666,10 +998,69 @@ function swordSnd(spin){
     }
   }
 }
+// ---- v2.5.12 槍のチャージ突進音: 通常攻撃(swordSnd)より長く重みのある風切り音(低めの長い風切り+低い唸り+遅れて続く風切り)。音量は剣の攻撃音と同程度。命中音は共通のhit音 ----
+function spearDashSnd(){
+  const w=WEAPON_STATS[EQ.melee];if(!w)return;
+  const k=w.sndKind||w.kind,W=k==="dagger"?{d:.85,v:.9,p:1.1}:k==="longsword"?{d:1.25,v:1.1,p:.85}:{d:1,v:1,p:1};
+  const r=Math.random();
+  if(w.mat==="stone"){   // v2.5.16 石の槍の突進音: 木より短めで低く重い風切り+鈍い打音(長さ・音量は木の突進音以下)
+    noise(.34*W.d,.17*W.v,(560+r*90)*W.p,.9);tone("triangle",180*W.p,60*W.p,.24*W.d,.12*W.v);
+    setTimeout(()=>{try{if(AC&&AC.state==="running"){tone("triangle",140*W.p,55*W.p,.1*W.d,.13*W.v);noise(.03,.09*W.v,2000,4);}}catch(e){}},90*W.d);
+    return;
+  }
+  if(w.mat==="iron"){   // v2.5.18 鉄の槍の突進音: 鋭く高い長めの風切り+金属の擦過音と遅れて響く澄んだ余韻(木・石の突進音とは別。長さは木の突進音以下)
+    noise(.36*W.d,.18*W.v,(2300+r*300)*W.p,1.2);tone("sine",2500*W.p,1500*W.p,.22*W.d,.05*W.v);
+    setTimeout(()=>{try{if(AC&&AC.state==="running"){noise(.03,.12*W.v,6200,6);tone("sine",3400*W.p,3350*W.p,.3*W.d,.045*W.v);tone("sine",5100*W.p,5050*W.p,.18*W.d,.02*W.v);}}catch(e){}},80*W.d);
+    return;
+  }
+  noise(.5*W.d,.2*W.v,(800+r*150)*W.p,.6);
+  tone("triangle",260*W.p,90*W.p,.32*W.d,.12*W.v);
+  setTimeout(()=>{try{if(AC&&AC.state==="running")noise(.28*W.d,.13*W.v,520*W.p,.8);}catch(e){}},110*W.d);
+}
+// ---- v2.6.4 木のハンマーの効果音: 振り下ろしの開始で短い風切り音1回 / 打撃の瞬間(判定発生と同時)に木の打撃音1回。重い武器ほど低く長め、溜め攻撃は強く低め。余韻・残響なし ----
+function hammerSnd(kind,ch){
+  const W=hmLook().snd,r=Math.random();
+  if((WEAPON_STATS[EQ.melee]||{}).mat==="stone"){   // v2.6.5-B 石のハンマー専用音: 振り下ろし=短い石の摩擦(ザラつく粒) / 打撃=重く鈍い低音を1回だけ(残響なし)
+    const d=W.d*(ch?1.2:1),v=W.v*(ch?1.2:1),q=ch?.9:1;
+    if(kind==="whoosh"){
+      noise(.1*d,.11*v,(620+r*120)*W.p,1.1);   // 低めの短い擦過
+      for(let i=0;i<3;i++)setTimeout(()=>{try{if(AC&&AC.state==="running")noise(.035*d,.1*v,(1700+Math.random()*1300)*W.p,1.6);}catch(e){}},(i*32+8)*d);   // 石がこすれるザラつき(3粒・計0.1秒強)
+      return;
+    }
+    tone("triangle",150*W.p*q,52*W.p*q,.12*d,.26*v);noise(.04*d,.15*v,430*W.p,2.4);   // 重く鈍い石の打撃音(1回のみ)
+    return;
+  }
+  if((WEAPON_STATS[EQ.melee]||{}).mat==="iron"){   // v2.6.7 鉄のハンマー専用音: 振り下ろし=短く鋭い高めの風切り / 打撃=短く鋭い金属音を1回だけ(長い余韻・残響・二重鳴りなし。木・石とは音色が別)
+    const d=W.d*(ch?1.15:1),v=W.v*(ch?1.2:1),q=ch?.92:1;
+    if(kind==="whoosh"){noise(.09*d,.12*v,(2600+r*300)*W.p,1.4);return;}
+    tone("square",1900*W.p*q,1100*W.p*q,.045*d,.07*v);tone("sine",3100*W.p*q,2300*W.p*q,.075*d,.1*v);noise(.022*d,.16*v,5600*W.p,5);   // 鋭い「キン」(全体で約0.08秒。同時に鳴らす1回の打撃のみ)
+    return;
+  }
+  if(kind==="whoosh"){noise((ch?.2:.14)*W.d,(ch?.2:.15)*W.v,(1100+r*250)*W.p,.7);return;}
+  const p=W.p*(ch?.88:1),v=W.v*(ch?1.3:1),d=W.d*(ch?1.25:1);
+  tone("triangle",420*p,140*p,.09*d,.2*v);noise(.035*d,.15*v,1700*p,2.2);   // 木の「コッ」(低い打音+短い乾いたクリック)
+}
+// ---- v2.7.4 ナックル溜め攻撃の拳の音(1発ごとに1回): 革=柔らかく鈍い低音 / 石=重く鈍い打音 / 鉄=短く鋭い金属音。第2段階は大きく低め。新規素材なし(tone/noiseのみ) ----
+const KN_SND_W={light:{d:.8,v:.9,p:1.15},normal:{d:1,v:1,p:1},heavy:{d:1.25,v:1.1,p:.85}};   // v2.7.7 重量ごとの音の長さ・強さ・高さ
+function knChargeSnd(st,mat,wt){
+  const W=KN_SND_W[wt]||KN_SND_W.normal,v=(st>=2?1.3:1.05)*W.v,p=(st>=2?.82:1)*W.p,d=W.d;
+  if(mat==="leather"){tone("triangle",230*p,70*p,.11*d,.2*v);noise(.06*d,.1*v,520*p,.9);return;}
+  if(mat==="stone"){tone("triangle",160*p,52*p,.12*d,.24*v);noise(.04*d,.14*v,430*p,2.4);return;}
+  tone("square",1700*p,1000*p,.045*d,.06*v);tone("sine",2900*p,2100*p,.07*d,.09*v);noise(.025*d,.14*v,5200*p,5);
+}
+// v2.7.7 ナックル通常攻撃の拳の音(1発ごと): 溜め攻撃(knChargeSnd)より小さく短い。素材=革は柔らかく / 石は鈍く / 鉄は鋭く、重量で長さ・高さ・強さを変える。連続攻撃で重ならないよう最小間隔を設ける
+let lastKnSnd=-9;
+function knPunchSnd(mat,wt){
+  const t=AC.currentTime;if(t-lastKnSnd<.06)return;lastKnSnd=t;
+  const W=KN_SND_W[wt]||KN_SND_W.normal,v=W.v,p=W.p,d=W.d;
+  if(mat==="leather"){noise(.07*d,.09*v,900*p,.8);tone("triangle",250*p,110*p,.07*d,.09*v);return;}
+  if(mat==="stone"){noise(.08*d,.1*v,620*p,1.2);tone("triangle",180*p,80*p,.09*d,.11*v);return;}
+  noise(.05*d,.09*v,3200*p,3);tone("square",1300*p,800*p,.04*d,.03*v);
+}
 // ---- v2.2 UI効果音: 種類ごとの最小再生間隔(連続再生で耳障りにならないように)。音量は控えめ(0.05〜0.12) ----
 const UI_SND_GAP={pickup:.07,drop:.06,move:.035,invopen:.12,invclose:.12,equip:.09,potion:.15};
 const uiSndLast={},uiSndRecent=[];
-function sfx(k){
+function sfx(k,a){
   if(!AC||AC.state!=="running")return;
   try{
     const t=AC.currentTime;
@@ -688,8 +1079,17 @@ function sfx(k){
       return;
     }
     if(k==="hit"){ if(t-lastHitSnd<.035)return; lastHitSnd=t; const f=150+Math.random()*60; tone("triangle",f*1.7,f*.6,.1,.35); noise(.05,.35,1800,.8); }
+    else if(k==="kn_ch")knChargeSnd(a.st,a.mat,a.wt);   // v2.7.4 ナックル溜め攻撃の拳(1発ごと)
+    else if(k==="hm_whoosh")hammerSnd("whoosh",a>=1);   // v2.6.4 ハンマー: 振り下ろし開始の風切り音
+    else if(k==="hm_hit")hammerSnd("hit",a>=1);         // v2.6.4 ハンマー: 打撃の瞬間の打撃音(a=溜め段階)
     else if(k==="swing"){
-      if(WEAPON_STATS[EQ.melee])swordSnd(false);   // 素材・武器種ごとの攻撃音(swordSnd)
+      if(meleeIsHammer()){}   // v2.6.4 ハンマーは振り下ろし・打撃のタイミングで鳴らす(開始時には鳴らさない)
+      else if(meleeIsKnuckle()){const K=KNUCKLE_STATS[EQ.melee];knPunchSnd(K.mat,K.weight);}   // v2.7.7 ナックル専用の通常攻撃音
+      else if(WEAPON_STATS[EQ.melee])swordSnd(false);   // 素材・武器種ごとの攻撃音(swordSnd)
+      else noise(.2,.18,1400+Math.random()*300,.7);
+    }
+    else if(k==="spear_dash"){
+      if(WEAPON_STATS[EQ.melee])spearDashSnd();   // 槍の突進攻撃音
       else noise(.2,.18,1400+Math.random()*300,.7);
     }
     else if(k==="enemy_swing") noise(.2,.18,1400+Math.random()*300,.7);   // 敵専用攻撃音(プレイヤー装備に非依存・従来の汎用音)
@@ -697,6 +1097,16 @@ function sfx(k){
       if(WEAPON_STATS[EQ.melee])swordSnd(true);   // 素材・武器種ごとの攻撃音(swordSnd)
       else noise(.25,.22,900,.6);
     }
+    else if(k==="arr_wall"){   // v2.8.2 矢が障害物に当たる音: 軽い木の「コツ」(素材でわずかに音程を変える)
+      if(t-lastArrSnd<.05)return;lastArrSnd=t;const m=a&&a.mat,f=m==="black_wood"?440:m==="ancient_wood"?520:m==="ragged"?480:600;
+      tone("triangle",f,f*.5,.05,.09);noise(.03,.08,1700+Math.random()*300,2);}
+    else if(k==="arr_end"){   // v2.8.2 矢が射程の終端に達する音: 軽い風のような音
+      if(t-lastArrSnd<.05)return;lastArrSnd=t;noise(.16,.06,950+Math.random()*150,.5);}
+    else if(k==="bow_shot"){   // v2.9.0 弓の発射音: 弦の弾き+短い風切り(素材=音色・高さ / 重量=高さ・長さ)
+      const M={wood:{ty:"triangle",f:300,d:1,v:1,nf:1800,q:.8},ancient_wood:{ty:"triangle",f:235,d:1.2,v:1,nf:1300,q:.8},
+          black_wood:{ty:"square",f:340,d:.8,v:.55,nf:2600,q:2},ragged:{ty:"sine",f:210,d:.7,v:.65,nf:900,q:.5}}[a&&a.mat]||{ty:"triangle",f:300,d:1,v:1,nf:1800,q:.8},
+        W={light:{p:1.22,d:.75,v:.85},normal:{p:1,d:1,v:1},heavy:{p:.78,d:1.35,v:1.15}}[a&&a.weight]||{p:1,d:1,v:1},f=M.f*W.p,d=M.d*W.d,v=M.v*W.v;
+      tone(M.ty,f,f*.45,.09*d,.14*v);noise(.07*d,.09*v,M.nf*W.p,M.q);}
     else if(k==="s1") tone("sine",660,990,.18,.12);
     else if(k==="s2") tone("sine",880,1500,.25,.16);
     else if(k==="dodge") noise(.15,.1,2500,.5);
@@ -719,12 +1129,20 @@ function addRing(x,y,max,col,dur=.35){rings.push({x,y,t:0,dur,max,col});}
 function blocked(x,y){return collides(x,y,CFG.dummy.r,false);}
 function respawn(d){d.x=d.ox;d.y=d.oy;d.hp=CFG.dummy.hp;d.alive=true;d.dieT=0;d.kb=null;d.flash=0;d.glow=.5;d.lastHit=0;
   burst(d.x,d.y-20,10,["#fff6c0","#ffffff"]);sfx("spawn");}
+function knChCur(){return(P.state==="swing"&&P.kn&&P.kn.ch)?P.kn.ch.cur:0;}   // v2.7.4 ナックル溜め攻撃の今の拳(1=1発目 / 2=2発目 / 0=溜め攻撃ではない)
+function atkKbDist(){
+  if(knChCur()===2){const K=KNUCKLE_STATS[EQ.melee];if(K)return Math.round(KB_BASE*K.kbMulCh);}   // v2.7.4 ナックル溜め攻撃の2発目(通常+0.4倍)   // 今の攻撃のノックバック距離。剣の回転斬り(チャージ)は通常倍率+0.2倍、槍の突進はCFG.kb.distに設定済み(dashKb)
+  if(P.state==="spin"){const w=WEAPON_STATS[EQ.melee];if(w)return Math.round(KB_BASE*(w.kbMul+.2));}
+  if(P.state==="swing"&&P.hm&&P.hm.stage>=1){const w=WEAPON_STATS[EQ.melee];if(w&&w.kind==="hammer")return Math.round(KB_BASE*w.kbMulCh);}   // v2.6.3 ハンマーの溜め攻撃(通常はCFG.kb.dist=kbMul)
+  return CFG.kb.dist;
+}
 function hitDummy(d,mult,cx,cy){
-  const dmg=CFG.atk*mult*(100/(100+CFG.dummy.def));
-  d.lastHit=P.id; d.hp-=dmg; d.flash=.12;
+  const A=ARR_CTX,dmg=(A?A.atk:CFG.atk)*mult*(100/(100+CFG.dummy.def));   // v2.8.2 矢の命中中(ARR_CTX)は矢の攻撃力
+  if(!A)d.lastHit=P.id; d.hp-=dmg; d.flash=.12;
   let kx=d.x-player.x,ky=d.y-player.y,l=Math.hypot(kx,ky);
   if(l<.01){kx=Math.cos(P.aim);ky=Math.sin(P.aim);l=1;}
-  d.kb={x:kx/l,y:ky/l,t:0};
+  if(A)d.kb={x:A.dx,y:A.dy,t:0,dist:A.kb};   // v2.8.2 矢: 確定ノックバック(方向=矢の飛行方向)
+  else if(knChCur()!==1)d.kb={x:kx/l,y:ky/l,t:0,dist:atkKbDist()};   // v2.7.4 ナックル溜め攻撃の1発目はノックバックなし
   burst(cx,cy,mult>1?10:6,mult>1?["#bfe6ff","#ffffff","#7fc4ff"]:["#ffffff","#fff2b0","#ffd77a"]);
   texts.push({x:d.x+((textN++%5)-2)*CFG.dmgText.spread,y:d.y-50,t:0,s:dmg.toFixed(1),big:mult>1});
   sfx("hit");
@@ -743,31 +1161,130 @@ function checkHits(a0,a1,mult){
     }
   }
 }
+// ---- v2.5.6 槍の当たり判定: 槍先(幅=tipW、長さ=tipW×SPEAR_HEAD_RATIO の二等辺三角形)だけが判定。描画(drawSpearLocal)と同じ三角形を使う。柄・プレイヤー本体は判定なし ----
+function spearOrigin(a){return [player.x-SPEAR_OFF*Math.sin(a),player.y-5];}   // v2.5.7 槍の軸の基準点(右手側へSPEAR_OFFだけずらした位置)。槍の描画・判定・範囲表示で共通
+function spearHeadTri(a,d){   // 槍先の先端がプレイヤー中心(player.x,player.y-5)から角度a方向に距離dの位置にある三角形
+  const w=WEAPON_STATS[EQ.melee],W=w.tipW,L=W*SPEAR_HEAD_RATIO,hw=W/2,c=Math.cos(a),s=Math.sin(a),[ox,oy]=spearOrigin(a);
+  const bx=ox+c*(d-L),by=oy+s*(d-L);
+  return [[ox+c*d,oy+s*d],[bx-s*hw,by+c*hw],[bx+s*hw,by-c*hw]];
+}
+function circleTri(px,py,r,T){   // 円と三角形の接触。接触しなければnull、接触したら{x,y}(接触点の目安)
+  const [A,B,C]=T,sg=(p,q,u)=>(p[0]-u[0])*(q[1]-u[1])-(q[0]-u[0])*(p[1]-u[1]),P0=[px,py];
+  const d1=sg(P0,A,B),d2=sg(P0,B,C),d3=sg(P0,C,A);
+  if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))return {x:px,y:py};   // 中心が三角形の内側
+  let best=null;
+  for(const [p,q] of [[A,B],[B,C],[C,A]]){const r2=distSeg(px,py,p[0],p[1],q[0],q[1]);if(!best||r2.d<best.d)best=r2;}
+  return best.d<=r?{x:best.x,y:best.y}:null;
+}
+function spearHits(d0,d1,a,mult){   // 槍先が距離d0→d1へ動く間(3px刻み)に、槍先そのものが触れた敵へダメージ。同じ敵へは1回の攻撃(P.id)につき1回まで
+  const steps=Math.ceil(Math.abs(d1-d0)/3)+1;
+  for(let i=0;i<=steps;i++){
+    const T=spearHeadTri(a,d0+(d1-d0)*i/steps);
+    for(const d of targets()){
+      if(!d.alive||d.lastHit===P.id||d.spawnT>0)continue;
+      const r=circleTri(d.x,d.y+(d.hcy??CFG.dummy.cy),d.hr??CFG.dummy.r,T);
+      if(r)(d.enemy?hitEnemy:hitDummy)(d,mult,r.x,r.y);
+    }
+  }
+}
+// ---- v2.6.3 ハンマーの当たり判定: 円形(半径=通常hr/溜めhrCh)。中心=プレイヤー(体の中心)から攻撃方向へ(半径+7px、溜めは+2px)。第2段階も第1段階と同じ範囲 ----
+function hammerCircle(stage){const w=WEAPON_STATS[EQ.melee],ch=stage>=2,a=P.aim,dist=w.hr+HAMMER_GAP+(ch?HAMMER_CH_FWD:0);
+  return {x:player.x+Math.cos(a)*dist,y:player.y-5+Math.sin(a)*dist,r:ch?w.hrCh:w.hr};}
+function hammerHits(stage,mult){   // 円内の全ての敵へ同時にダメージ(同じ敵へは1回の攻撃(P.id)につき1回まで)。プレイヤーとの間に障害物があれば当たらない(既存の視線判定losBlocked)
+  const C=hammerCircle(stage),ox=player.x,oy=player.y-5;
+  for(const d of targets()){
+    if(!d.alive||d.lastHit===P.id||d.spawnT>0)continue;
+    const ty=d.y+(d.hcy??CFG.dummy.cy);
+    if(Math.hypot(d.x-C.x,ty-C.y)>C.r+(d.hr??CFG.dummy.r))continue;
+    if(losBlocked(ox,oy,d.x,ty))continue;
+    (d.enemy?hitEnemy:hitDummy)(d,mult,d.x,ty);
+  }
+}
+// ---- v2.7.3 ナックルの当たり判定: 拳(半径K.fr の円)そのものが敵に接触したときだけダメージ。拳の描画位置(knPos)と同じ位置を使う。予測扇形は判定に使わない ----
+function knPos(a,hs,d){return [Math.cos(a)*d-Math.sin(a)*KN_LAT*hs,-5+Math.sin(a)*d+Math.cos(a)*KN_LAT*hs];}   // プレイヤー中心からの拳の位置(a=攻撃方向 / hs=+1右手・-1左手 / d=前方への距離)。描画と判定で共通
+function knuckleHits(K,kn,d0,d1,mult){   // 拳が距離d0→d1へ伸びる間(2px刻み)に最初に接触した敵のうち、最も近い1体だけにダメージ(同距離は targets() の並び順=既存の安定した順)。当たったらtrue
+  const steps=Math.ceil(Math.abs(d1-d0)/2)+1;
+  for(let i=0;i<=steps;i++){
+    const p=knPos(kn.a,kn.hand,d0+(d1-d0)*i/steps),fx=player.x+p[0],fy=player.y+p[1];
+    let best=null,bd=1e9;
+    for(const d of targets()){
+      if(!d.alive||d.lastHit===P.id||d.spawnT>0)continue;
+      const dist=Math.hypot(d.x-fx,d.y+(d.hcy??CFG.dummy.cy)-fy);
+      if(dist<=K.fr+(d.hr??CFG.dummy.r)&&dist<bd){bd=dist;best=d;}
+    }
+    if(best){(best.enemy?hitEnemy:hitDummy)(best,mult,fx,fy);return true;}
+  }
+  return false;
+}
 function addTrail(a0,a1,kind){
   const dl=nrm(a1-a0);if(Math.abs(dl)<1e-4)return;
   trails.push({cx:player.x,cy:player.y-5,a1:a0-dl*.15,a2:a0+dl,t:0,life:kind?CFG.fx.spinLife:CFG.fx.trailLife,kind});
 }
 // ---- 攻撃状態 ----
-function startCharge(){P.state="charging";P.t=0;P.stage=0;P.buf=0;}
+function startCharge(){P.state="charging";P.t=0;P.stage=0;P.buf=0;P.hm=null;}
 function lockDir(){P.lockOn=(P.src==="stick");P.lockAim=P.aim;}   // タッチ攻撃は離した瞬間に方向を確定
-function startSwing(){lockDir();P.state="swing";P.t=0;P.id++;P.sgn=P.side;P.side=-P.side;P.a0=P.sw;P.prev=null;P.buf=0;sfx("swing");}
+function startSwing(){P.nm=1;P.hm=null;P.kn=null;P.knStage=0;lockDir();P.state="swing";P.t=0;P.id++;P.sgn=P.side;P.side=-P.side;P.a0=P.sw;P.prev=null;P.buf=0;sfx("swing");}
 function startSpin(stage){lockDir();P.state="spin";P.t=0;P.id++;P.mult=stage>=2?CFG.mult2:CFG.mult1;P.stage=stage;
   P.base=P.sw;P.off=nrm(P.sw-P.body);P.prev=null;P.buf=0;sfx("spin");}
-function cancelAtk(){P.btn=false;P.lockOn=false;P.buf=0;P.state="idle";P.stage=0;}
+// v2.7.9 溜め1段階目: 通常攻撃(動作・範囲・判定とも同じ)で倍率だけCFG.mult1。P.nm=通常動作に掛ける溜め倍率(startSwingで1に戻る)
+function startSwingCh(stage){startSwing();P.nm=stage>=1?CFG.mult1:1;P.stage=0;}
+// ---- v2.5.7 槍のチャージ突進: チャージボタンを離した瞬間に開始(予備動作なし)。方向は離した瞬間に固定 ----
+function startSpearDash(stage){lockDir();const w=WEAPON_STATS[EQ.melee];
+  P.state="swing";P.t=0;P.id++;P.sgn=P.side;P.side=-P.side;P.stage=stage;P.buf=0;
+  P.prev=0;P.spA=P.aim;P.sp0=P.spD;P.spPrev=P.spD;
+  P.dash={stage,mult:stage>=2?CFG.mult2:CFG.mult1,spd:player.speed*w.dashSpd,dist:SPEAR_DASH_DIST,trav:0,done:false,te:0,sx:player.x,sy:player.y,wid:EQ.melee};
+  CFG.kb.dist=Math.round(KB_BASE*w.dashKb);   // 突進攻撃のノックバック(通常+0.2倍)。終了時にspearDashEndで通常値へ戻す
+  sfx("spear_dash");}
+// ---- v2.6.3 ハンマーの溜め攻撃: 剣と同じ溜め段階(1・2)で離した瞬間に振り下ろす。段階1=×1.25 / 段階2=×2.0 / 範囲は段階1・2とも同じ(溜め用の半径) ----
+function startHammerSlam(stage){startSwing();P.stage=stage;P.hm={stage,mult:stage>=2?CFG.mult2:CFG.mult1,fired:false};}
+// ---- v2.7.4 ナックルの溜め攻撃: 離した瞬間に開始(段階はここで固定)。1発目=通常攻撃の次の拳 / 2発目=反対の拳。拳が2回(偶数)なので通常攻撃の左右交互(P.side)はそのまま継続する ----
+function startKnuckleCharge(stage){P.hm=null;P.kn=null;lockDir();P.state="swing";P.t=0;P.id++;P.sgn=P.side;P.stage=stage;P.knStage=stage;P.a0=P.sw;P.prev=null;P.buf=0;}
+const knChActive=()=>P.state==="swing"&&(P.knStage>0||!!(P.kn&&P.kn.ch));   // ナックル溜め攻撃の実行中(通常攻撃の入力を受け付けない)
+function spearDashEnd(){if(!P.dash)return;const w=WEAPON_STATS[P.dash.wid];P.dash=null;if(w)CFG.kb.dist=Math.round(KB_BASE*w.kbMul);}
+function cancelAtk(){BOW.btn=false;BOW.t=0;BOW.stage=0;P.hm=null;P.kn=null;P.knStage=0;P.btn=false;P.lockOn=false;P.buf=0;P.state="idle";P.stage=0;spearDashEnd();}
+// ---- v2.8.1 弓の入力: 遠距離枠の弓を選択中だけ。押す=構え(通常射撃の予測) / 押し続ける=溜め / 離す=段階と照準方向を確定(矢の生成はPart3以降) ----
+const canBow=()=>WSEL==="ranged"&&isBow(EQ.ranged);
+const BOW_MIN_INT={light:.45,normal:.65,heavy:.85};   // v2.8.7 最低射撃間隔(秒・重量ごと)。発射した瞬間から BOW.cd で計測(矢の状態による制限とは独立)
+function bowAimNow(src){   // v2.8.2 現在の照準を自由な角度(360度・丸めなし)で返す。PCはマウス位置から最新を計算 / タッチは右スティックの方向(近接のP.aimと同じ)。移動方向には依存しない
+  let a=P.aim;
+  if(src!=="stick"&&P.mouseAt>0&&!P.stickOn){const left=camera.x-vw/2,top=camera.y-vh/2,vx=P.mx-(player.x-left),vy=P.my-(player.y-5-top);if(Math.hypot(vx,vy)>14)a=Math.atan2(vy,vx);}
+  return {ang:a};
+}
+function bowPress(src){
+  if(PL.kb||isDead())return;
+  if(BOW.btn||P.dodgeT>0||P.state!=="idle")return;
+  if(INV.open||SHOP.open||bowArrowBusy()||BOW.cd>0)return;   // v2.8.7 最低射撃間隔の経過前も不可   // v2.8.6 停止中は構えない / 前の矢が飛行中・落下中は次の溜めを開始できない
+  BOW.btn=true;BOW.src=src;BOW.t=0;BOW.stage=0;BOW.spd=BOW_STATS[EQ.ranged].spdCharge;BOW.aim=bowAimNow(src).ang;
+}
+function onBowShot(shot){spawnArrow(shot);}   // v2.8.2 離した瞬間に矢を生成(shot=確定した射撃情報。照準角度は矢に固定される)
+function bowRelease(){
+  const id=EQ.ranged,st=BOW_STATS[id],a=bowAimNow(BOW.src),stage=BOW.stage;
+  BOW.btn=false;BOW.t=0;BOW.stage=0;
+  BOW.shot={id:++BOW.shotId,wid:id,uid:EQ_UID.ranged,angle:a.ang,dx:Math.cos(a.ang),dy:Math.sin(a.ang),stage,
+    mult:bowStageMult(stage),rangeMul:stage>=2?BOW_CH.rng2:1,range:bowStageRange(id,stage),atk:st.atk,x:player.x,y:player.y-5};
+  BOW.cd=BOW_MIN_INT[st.weight];   // v2.8.7
+  onBowShot(BOW.shot);
+  sfx("bow_shot",{mat:st.mat,weight:st.weight});   // v2.9.0 発射音(1射につき1回)
+}
 function pressAtk(src="pc"){
   unlockAudio();
   applyWeaponStats();
+  if(canBow()){bowPress(src);return;}   // v2.8.1 弓(近接の処理には入らない)
   if(!canMelee())return;   // 近接武器が未装備/遠距離武器選択中は攻撃しない(素手攻撃なし)
   if(PL.kb||isDead())return;   // ノックバック中・死亡中は攻撃不可
   if(P.btn||P.dodgeT>0)return;
   if(src==="stick"&&P.state!=="idle")return;   // タッチは攻撃中の入力を受け付けない
   P.src=src;
-  if(P.state==="idle"||(P.state==="swing"&&P.t>=CFG.swingDur)){P.btn=true;startCharge();}
+  if(P.state==="idle"||(P.state==="swing"&&P.t>=CFG.swingDur&&!knChActive())){P.btn=true;startCharge();}
   else if(P.state==="swing"){P.btn=true;P.buf=1;}
 }
 function releaseAtk(src){
+  if(BOW.btn&&(!src||BOW.src===src)){bowRelease();return;}   // v2.8.1 弓
   if(!P.btn||(src&&P.src!==src))return;P.btn=false;
-  if(P.state==="charging"){P.stage>=1?startSpin(P.stage):startSwing();}
+  if(P.state==="charging"){if(meleeIsSpear())P.stage>=2?startSpearDash(P.stage):startSwingCh(P.stage);   // 槍: 0段階=通常の突き / 1段階=通常の突き×1.25 / 2段階=突進攻撃×1.5
+    else if(meleeIsHammer())P.stage>=2?startHammerSlam(P.stage):startSwingCh(P.stage);   // ハンマー: 0段階=通常 / 1段階=通常×1.25 / 2段階=範囲拡大×1.5
+    else if(meleeIsKnuckle())P.stage>=2?startKnuckleCharge(P.stage):startSwingCh(P.stage);   // ナックル: 0段階=通常の拳 / 1段階=通常の1発×1.25 / 2段階=2連撃×1.5
+    else P.stage>=2?startSpin(P.stage):startSwingCh(P.stage);}   // 剣: 0段階=通常斬り / 1段階=通常斬り×1.25 / 2段階=回転斬り×1.5
   else if(P.buf===1)P.buf=2;
 }
 function doDodge(){
@@ -806,6 +1323,7 @@ function endAim(e,fire){
   if(e.pointerId!==aimPtr)return;
   aimPtr=null;P.stickOn=false;ak.style.transform="translate(0,0)";
   if(fire)releaseAtk("stick");                          // 離した瞬間に攻撃(段階に応じた攻撃)
+  if(BOW.btn&&BOW.src==="stick")cancelAtk();             // v2.8.1 弓: 予期せぬ終了=溜めを残さない
   if(!canMelee())P.latch=false;                         // 攻撃しない場合は向きの固定を残さない
   else if(P.src==="stick"&&P.btn&&P.state==="charging")cancelAtk();   // 予期せぬ終了=チャージを残さない
 }
@@ -824,15 +1342,193 @@ addEventListener("pointercancel",e=>endAim(e,false));
 const touchOnAim=e=>{for(const t of e.touches)if(aj.contains(t.target))return true;return false;};
 for(const t of ["touchend","touchcancel"])addEventListener(t,e=>{if(aimPtr!==null&&!touchOnAim(e))endAim({pointerId:aimPtr},t==="touchend");},{passive:true});
 lockTouch(aj);
-
+// ---- v2.5.5c-b 宝箱の操作案内(スマホ=タップ領域 / PC=Eキーの表示のみ)。右スティック・回避ボタンとは別の独立した要素 ----
+const chestBtn=document.createElement("div");
+chestBtn.style.cssText="position:fixed;left:50%;bottom:250px;transform:translateX(-50%);min-width:112px;padding:8px 18px 6px;border-radius:14px;background:#000a;border:2px solid #f5d66caa;text-align:center;z-index:6;display:none;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,sans-serif;";
+const chestMain=document.createElement("div"),chestSub=document.createElement("div");
+chestMain.style.cssText="font-size:22px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:2px;";
+chestSub.style.cssText="font-size:11px;color:#ffffff88;margin-top:1px;";
+chestMain.textContent="開ける";chestBtn.append(chestMain,chestSub);document.body.appendChild(chestBtn);
+lockTouch(chestBtn);
+chestBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();unlockAudio();if(chestBtn.dataset.on==="1")openChest();});
+const chestCoarse=matchMedia("(pointer:coarse)");
+function chestGuideUpdate(){   // 毎フレーム(11_main_loop.js)から呼ぶ。近くにいて未開封のときだけ表示
+  const show=chestCanOpen();
+  if(!show){if(chestBtn.dataset.on!=="0"){chestBtn.dataset.on="0";chestBtn.style.display="none";chestBtn.style.pointerEvents="none";}return;}
+  const touch=chestCoarse.matches;
+  chestBtn.dataset.on="1";chestBtn.style.display="block";chestBtn.style.pointerEvents=touch?"auto":"none";   // PCでは表示のみ(マウスクリックの攻撃と競合しない)
+  const full=CHEST.msgT>0;
+  chestSub.textContent=full?"バッグがいっぱいです":(touch?"タップ":"Eキー");
+  chestSub.style.color=full?"#ffb0b0":"#ffffff88";
+}
+// ---- v2.5.7 槍の突進: 壁・岩などの障害物(木・岩・宝箱・ワールド端)にだけ衝突する。敵・ダミーは貫通(collidesのpl=false) ----
+function dashBlocked(x,y){
+  if(x<28||y<28||x>WORLD.w-28||y>WORLD.h-28)return true;
+  if(collides(x,y,player.r,false))return true;
+  return Math.hypot(x-CHEST.x,y-CHEST.y)<player.r+CHEST.r;
+}
+// ---- v2.6.4 ハンマーのモーション: 構え→振りかぶり(頭上)→振り下ろし(加速)→打撃(判定の間)→構えへ戻る。判定の発生タイミング(HAMMER_HIT0〜HIT1)は変更しない ----
+const hmSgn=a=>{const c=Math.cos(a);return c>.1?1:c<-.1?-1:(Math.sin(a)>0?1:-1);};   // 振り下ろす回転方向(+1=時計回り)。常に画面右手側の手で持つ見た目に揃える
+const hmRest=()=>P.body+.8*hmSgn(P.body);   // 構え(待機)の角度: 体の斜め前に持つ
+function hmRaise(a,s,lk){const r=a-s*lk.K*(1-.35*Math.max(0,-Math.sin(a))),w=Math.max(.5,.65+.25*Math.sin(a));return Math.atan2(Math.sin(r)-w,Math.cos(r));}   // 振りかぶり(頭上)の角度: 攻撃方向の後ろ上へ。手前向きほど真上寄り・奥向きは横に突き出さず上寄りに
+const hmDh=lk=>lk.dh+((P.state==="swing"&&P.hm&&P.hm.stage>=2)?HAMMER_CH_FWD:0);   // 手→頭部中心の距離(溜め攻撃の判定中心の前出し2pxに合わせる)
+function hmHeadPos(){const lk=hmLook(),a=P.sw,d=CFG.handR+hmDh(lk);return [player.x+Math.cos(a)*d,player.y-5+Math.sin(a)*d-P.hl*lk.lift];}   // 頭部中心のワールド座標
+function hmAng(H,u){   // u=振りの進行度(P.t/swingDur)。P.hl=手の持ち上げ量(0〜1)も更新
+  const lk=hmLook(),s=H.s,ch=H.stage>=2,R=hmRaise(P.aim,s,lk),Rb=ch?R-s*.3:R,rE=ch?Math.min(lk.rE,.22):lk.rE;   // 溜め攻撃は構えからさらに一段大きく振りかぶる
+  if(u>=rE&&!H.wh){H.wh=true;sfx("hm_whoosh",H.stage);}   // 振り下ろし開始の風切り音(1回)
+  let a,l;
+  if(u<rE){const k=1-(1-u/rE)*(1-u/rE);let dl=((-s*(Rb-P.a0))%TAU+TAU)%TAU;if(dl>4.2)dl-=TAU;a=P.a0-s*dl*k;l=H.l0+(1-H.l0)*k;}   // 振りかぶり
+  else if(u<HAMMER_HIT0){const k=(u-rE)/(HAMMER_HIT0-rE),e=Math.pow(k,2.2),D=((s*(P.aim-Rb))%TAU+TAU)%TAU;a=Rb+s*D*e;l=1-e;}   // 振り下ろし(加速して打撃の瞬間に攻撃方向へ到達)
+  else if(u<HAMMER_HIT1){a=P.aim;l=0;}   // 打撃(判定が発生する間は叩きつけたまま)
+  else{const k=Math.min(1,(u-HAMMER_HIT1)/(1-HAMMER_HIT1)),e=k*k*(3-2*k);a=lerpA(P.aim,hmRest(),e);l=0;}   // 構えへ戻る
+  P.hl=l;return a;
+}
+// ---- v2.7.4 ナックルの溜め攻撃(2連撃): 1発目=kn(通常攻撃の次の拳) / 2発目=ch.s2(反対の拳)。方向は開始時に固定。各拳は通常攻撃と同じ拳の円判定(伸ばしている間だけ)を使い、2発目の開始時にP.idを進めて独立した判定にする。1発目の引き戻しは途中で切り、2発目へ自然につなぐ ----
+function knPunchStep(K,sh,u,mult){   // 拳1発分の動作(伸ばし=素早く / 引き戻し=ゆっくり)と、伸ばしている間の判定
+  const dmax=K.reach-K.fr;
+  sh.d=u<KN_EXT?KN_REST+(dmax-KN_REST)*(1-(1-u/KN_EXT)*(1-u/KN_EXT)):(()=>{const k=(u-KN_EXT)/(1-KN_EXT);return dmax+(KN_REST-dmax)*(k*k*(3-2*k));})();
+  if(sh.ext){const dh=u>=KN_EXT?dmax:sh.d;if(knuckleHits(K,sh,sh.dh,dh,mult))sh.ext=false;else{sh.dh=dh;if(u>=KN_EXT)sh.ext=false;}}
+}
+function knChargeAttack(K,kn,ch){
+  const D=K.chD,t2=D*KN_CH_GAP,m=ch.mult*atkMul();
+  P.sw=kn.a;
+  if(P.t<D){ch.cur=1;knPunchStep(K,kn,P.t/D,m);}else if(kn.d!==KN_REST){kn.d=KN_REST;kn.ext=false;}   // 1発目(動作が終わったら構えの位置へ)
+  if(!ch.s2&&P.t>=t2){P.id++;ch.s2={hand:-kn.hand,a:kn.a,d:KN_REST,dh:KN_REST,ext:true};sfx("kn_ch",{st:ch.stage,mat:K.mat,wt:K.weight});}   // 2発目の開始(別の攻撃判定)
+  if(ch.s2){ch.cur=2;knPunchStep(K,ch.s2,Math.min(1,(P.t-t2)/D),m);}
+  if(P.t>=t2+D){   // 2発目が終わったら溜め攻撃を終了して通常攻撃へ戻る(溜め段階・補正を残さない)
+    P.state="idle";P.latch=false;P.kn=null;P.knStage=0;P.stage=0;
+    if(P.buf===1&&P.btn)startCharge();else if(P.buf===2)startSwing();
+    P.buf=0;
+  }
+}
+// ---- v2.8.2 弓Part3: 矢の生成・飛行・命中判定 ----
+// 矢は発射時の照準角度で直線に飛ぶ(重力・追尾・貫通なし)。位置=矢先。矢先がプレイヤー中心から射程(range)に達するまで飛行。当たり判定=矢先の軌跡(幅BOW_ARROW_W=6px)
+function spawnArrow(s){
+  const st=BOW_STATS[s.wid];
+  const a={wid:s.wid,stg:s.stage,mat:st.mat,ox:s.x,oy:s.y,dx:s.dx,dy:s.dy,ang:s.angle,spd:st.arrowSpd,range:s.range,dist:ARROW_MUZZLE,prev:0,state:"fly",t:0,
+    mult:s.mult*atkMul(),atk:s.atk,kb:Math.round(KB_BASE*(s.stage>=1?st.kbMulCh:st.kbMul)),x:0,y:0,z:0,vx:0,vy:0,vz:0,ph:Math.random()*TAU};
+  a.x=a.ox+a.dx*a.dist;a.y=a.oy+a.dy*a.dist;ARROWS.push(a);
+}
+function arrowBlocked(x,y){   // 障害物(木・岩・宝箱・ワールド端)。敵・ダミーは別判定
+  if(outW(x,y))return true;
+  if(collides(x,y,BOW_ARROW_W/2,false))return true;
+  return Math.hypot(x-CHEST.x,y-CHEST.y)<BOW_ARROW_W/2+CHEST.r;
+}
+function arrowFindHit(px,py,qx,qy,vl,vt){   // 矢先の軌跡(p→q・幅6px)に触れた敵のうち最も手前の1体。画面外の敵には当たらない
+  let best=null,bd=1e9;
+  for(const d of targets()){
+    if(!d.alive||d.spawnT>0)continue;
+    const cy=d.y+(d.hcy??CFG.dummy.cy),R=d.hr??CFG.dummy.r;
+    if(d.x+R<vl||d.x-R>vl+vw||cy+R<vt||cy-R>vt+vh)continue;
+    const r=distSeg(d.x,cy,px,py,qx,qy);
+    if(r.d<=R+BOW_ARROW_W/2){const dd=Math.hypot(r.x-px,r.y-py);if(dd<bd){bd=dd;best={d,x:r.x,y:r.y};}}
+  }
+  return best;
+}
+function arrowSweep(a,from,to,vl,vt){   // 距離from→toを3px刻みで進み、障害物(wall)か敵(hit)に最初に触れた所で止める。何にも触れなければnull
+  let cur=from;
+  while(cur<to-1e-6){
+    const nx=Math.min(to,cur+3),px=a.ox+a.dx*cur,py=a.oy+a.dy*cur,qx=a.ox+a.dx*nx,qy=a.oy+a.dy*nx;
+    if(arrowBlocked(qx,qy))return {k:"wall",d:cur};
+    const h=arrowFindHit(px,py,qx,qy,vl,vt);
+    if(h)return {k:"hit",d:nx,h};
+    cur=nx;
+  }
+  return null;
+}
+function arrowOut(a,vl,vt){   // 矢全体(矢先〜矢尻)が画面の外か
+  const tx=a.x-a.dx*ARROW_LEN,ty=a.y-a.dy*ARROW_LEN,m=BOW_ARROW_W/2;
+  return Math.max(a.x,tx)+m<vl||Math.min(a.x,tx)-m>vl+vw||Math.max(a.y,ty)+m<vt||Math.min(a.y,ty)-m>vt+vh;
+}
+// v2.8.6 発射制限: 飛行中(fly)・落下中(drop)の矢が1本でもあれば次の溜めを開始できない。命中・画面外消滅は削除されるため即解除 / 障害物・射程は落下が終わり表示状態(lie)になった時点で解除(lieの0.3秒は妨げない)。状態から毎回判定するので解除の重複・取りこぼしがない
+const bowArrowBusy=()=>ARROWS.some(a=>a.state==="fly"||a.state==="drop");
+function arrowsUpdate(dt){
+  if(!ARROWS.length)return;
+  const vl=camera.x-vw/2,vt=camera.y-vh/2;
+  for(let i=ARROWS.length-1;i>=0;i--){
+    const a=ARROWS[i];a.t+=dt;
+    if(a.state==="fly"){
+      const to=Math.min(a.range,a.dist+a.spd*dt),r=arrowSweep(a,a.prev,to,vl,vt);
+      if(r&&r.k==="hit"){   // 敵に命中: ダメージ・ノックバックは既存の被弾処理(矢用の命中情報ARR_CTXで攻撃力・方向を切替)。通常の矢は貫通せず消える
+        const h=r.h;a.x=h.x;a.y=h.y;
+        ARR_CTX={atk:a.atk,kb:a.kb,dx:a.dx,dy:a.dy};
+        try{(h.d.enemy?hitEnemy:hitDummy)(h.d,a.mult,h.x,h.y);}finally{ARR_CTX=null;}
+        ARROWS.splice(i,1);continue;
+      }
+      const end=r?r.d:to;a.dist=end;a.prev=end;a.x=a.ox+a.dx*end;a.y=a.oy+a.dy*end;
+      const wall=!!r,rEnd=!r&&to>=a.range-1e-6;
+      if(wall||rEnd){
+        if(arrowOut(a,vl,vt)||a.x<vl||a.x>vl+vw||a.y<vt||a.y>vt+vh){ARROWS.splice(i,1);continue;}   // 画面外での終了は落下・効果音なしで消す
+        a.state="drop";a.t=0;a.z=0;
+        if(wall){a.vx=-a.dx*70;a.vy=-a.dy*70;a.vz=-55;sfx("arr_wall",{mat:a.mat});}   // 障害物: 衝突位置で軽く弾かれて落下(貫通しない)
+        else{a.vx=a.dx*35;a.vy=a.dy*35;a.vz=0;sfx("arr_end");}                          // 射程の終端: その場で失速して落下
+      }else if(arrowOut(a,vl,vt)){ARROWS.splice(i,1);continue;}   // 矢全体が画面外に出たら即消滅
+    }else if(a.state==="drop"){   // 落下中: 攻撃判定なし
+      const k=Math.exp(-dt*9);a.vx*=k;a.vy*=k;a.x+=a.vx*dt;a.y+=a.vy*dt;
+      a.vz+=600*dt;a.z+=a.vz*dt;
+      if(a.z>=ARROW_FALL_H){a.z=ARROW_FALL_H;a.state="lie";a.t=0;}
+    }else if(a.t>=ARROW_LIE){ARROWS.splice(i,1);}   // 落下後0.3秒表示して消滅(回収不可)
+  }
+}
+// 矢の描画(全素材共通の矢の形+素材ごとの色味・光り方)。矢先が原点・+x方向が飛行方向
+const ARROW_PAL={
+  wood:{sh:"#8a5a2c",hi:"#c08a4c",hd:"#d4d9dd",hdd:"#6f767c",fl:"#f1ede1",fld:"#bdb8a8",glow:null},
+  ancient_wood:{sh:"#7d6e32",hi:"#c4b25a",hd:"#d8d29a",hdd:"#7a7440",fl:"#9bdc72",fld:"#5e9e40",glow:"170,235,120"},
+  black_wood:{sh:"#2b2733",hi:"#5a5270",hd:"#a794d8",hdd:"#43366f",fl:"#7d6bb8",fld:"#3d3262",glow:"150,120,255"},
+  ragged:{sh:"#6a5232",hi:"#8c7450",hd:"#968674",hdd:"#5c4c3c",fl:"#c4baa6",fld:"#8f8674",glow:null}
+};
+function drawArrowShape(pal){
+  const L=ARROW_LEN;
+  ctx.fillStyle=pal.sh;ctx.fillRect(-L+3,-1,L-7,2);ctx.fillStyle=pal.hi;ctx.fillRect(-L+3,-1,L-7,.8);   // 軸
+  ctx.fillStyle=pal.hdd;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-5.5,-2.6);ctx.lineTo(-5.5,2.6);ctx.closePath();ctx.fill();   // 矢じり
+  ctx.fillStyle=pal.hd;ctx.beginPath();ctx.moveTo(-.7,0);ctx.lineTo(-4.6,-1.7);ctx.lineTo(-4.6,.2);ctx.closePath();ctx.fill();
+  for(const s of [-1,1]){   // 矢羽
+    ctx.fillStyle=s<0?pal.fl:pal.fld;ctx.beginPath();ctx.moveTo(-L+4.5,0);ctx.lineTo(-L+1,s*3.2);ctx.lineTo(-L-.2,s*3.2);ctx.lineTo(-L+1.6,0);ctx.closePath();ctx.fill();}
+}
+function drawArrows(left,top){
+  const now=performance.now()/1000;
+  for(const a of ARROWS){
+    const hx=a.x-left,hy=a.y-top;
+    if(hx<-40||hx>vw+40||hy<-40||hy>vh+40)continue;
+    const pal=ARROW_PAL[a.mat]||ARROW_PAL.wood,mx=hx-a.dx*ARROW_LEN*.5;
+    ctx.fillStyle="rgba(0,0,0,.16)";ctx.beginPath();ctx.ellipse(mx,hy+ARROW_FALL_H,ARROW_LEN*.45,2,a.ang,0,TAU);ctx.fill();   // 地面の影
+    const tilt=(Math.cos(a.ang)>=0?1:-1)*.45*Math.min(1,a.z/ARROW_FALL_H);   // 落下中は矢先が下がる
+    ctx.save();ctx.translate(hx,hy+a.z);ctx.rotate(a.ang+tilt);
+    if(pal.glow){const r=11,g=ctx.createRadialGradient(-ARROW_LEN*.45,0,1,-ARROW_LEN*.45,0,r),al=.26*(.75+.25*Math.sin(now*8+a.ph));   // 素材の光(控えめ)
+      g.addColorStop(0,`rgba(${pal.glow},${al})`);g.addColorStop(1,`rgba(${pal.glow},0)`);ctx.fillStyle=g;ctx.fillRect(-ARROW_LEN*.45-r,-r,r*2,r*2);}
+    drawArrowShape(pal);
+    if(a.stg>=1&&a.state==="fly")drawBowGlow(0,0,a.stg>=2?8:6,a.stg);   // v2.8.8 溜め射撃の矢先の光
+    ctx.restore();
+  }
+}
+// ---- v2.8.2 弓の攻撃予測(表示専用): 照準角度(丸めなし)に完全連動。実際の射程(通常・溜め1=基本射程 / 溜め2=×1.25)と同じ長さの帯。画面端で切れる場合は端まで描き、先へ続くことを示すシェブロンを表示する(内部の射程は短くしない) ----
+function drawBowPred(left,top,f){
+  const id=EQ.ranged,stg=BOW.stage,len=bowStageRange(id,stg),base=BOW_STATS[id].range,
+    col=stg>=2?"255,226,122":stg===1?"127,196,255":"220,240,255",am=1.8,a=BOW.aim,ux=Math.cos(a),uy=Math.sin(a),cx=player.x-left,cy=player.y-5-top,M=8;
+  const tx=ux>1e-6?(vw-M-cx)/ux:ux<-1e-6?(M-cx)/ux:1e9,ty=uy>1e-6?(vh-M-cy)/uy:uy<-1e-6?(M-cy)/uy:1e9;
+  const tEdge=Math.max(0,Math.min(tx,ty)),clip=len>tEdge,L=Math.min(len,tEdge);   // tEdge=画面端までの表示可能距離
+  ctx.fillStyle=`rgba(${col},${f.rangeAlpha*am})`;ctx.strokeStyle=`rgba(${col},${Math.min(.8,f.rangeAlpha*2.5*am)})`;ctx.lineWidth=1;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
+  ctx.beginPath();ctx.rect(0,-BOW_PRED_W/2,L,BOW_PRED_W);ctx.fill();ctx.stroke();
+  if(stg>=2&&base<L){ctx.strokeStyle=`rgba(${col},.6)`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(base,-BOW_PRED_W/2-3);ctx.lineTo(base,BOW_PRED_W/2+3);ctx.stroke();}   // 溜め2: 通常射程の位置の目印(その先が伸びた分)
+  if(clip){   // 画面外へ続く合図: 端のシェブロン(通常・溜め1=1つ / 溜め2=2つ)
+    ctx.strokeStyle=`rgba(${col},${Math.min(.9,f.rangeAlpha*5)})`;ctx.lineWidth=1.4;
+    for(let i=0;i<(stg>=2?2:1);i++){const x=L-3-i*5;ctx.beginPath();ctx.moveTo(x-3,-4);ctx.lineTo(x,0);ctx.lineTo(x-3,4);ctx.stroke();}
+  }
+  ctx.restore();
+}
 // ---- 更新 ----
 function gameUpdate(dt,dx,dy){
   applyWeaponStats();   // v2.5.1c 装備中の近接武器に応じて性能を切替
+  const hammer=meleeIsHammer();   // v2.6.3 ハンマー装備中は円形の範囲攻撃
+  const spear=meleeIsSpear();   // v2.5.6 槍装備中は突き攻撃(剣の薙ぎ・溜め・回転は使わない)
+  const nk=meleeIsKnuckle();   // v2.7.3 ナックル装備中は拳の通常攻撃(溜めはPart 3)
+  if(P.dash&&!(spear&&P.state==="swing"))spearDashEnd();   // 突進状態の取り残し防止
   const wasDodge=P.dodgeT>0;   // v2.1 移動速度上昇は回避ダッシュには乗せない
   const now=performance.now()/1000,left=camera.x-vw/2,top=camera.y-vh/2;
   if(P.sw===null)P.sw=P.body-.9;
   if(P.state==="swing"||P.state==="spin"){if(P.lockOn)P.aim=P.lockAim;}else P.lockOn=false;   // 攻撃開始後は方向変更不可(タッチ)
-  {const ch=(P.state==="charging"&&P.src==="stick")?P.stage+1:(aimPtr!==null&&P.btn?1:0);
+  {const ch=(BOW.btn&&BOW.src==="stick")?BOW.stage+1:(P.state==="charging"&&P.src==="stick")?P.stage+1:(aimPtr!==null&&P.btn?1:0);
    if(aj.dataset.ch!==String(ch)){if(ch)aj.dataset.ch=ch;else delete aj.dataset.ch;}}
   if(P.mouseAt>0&&!P.stickOn){
     const vx=P.mx-(player.x-left),vy=P.my-(player.y-5-top);
@@ -847,29 +1543,90 @@ function gameUpdate(dt,dx,dy){
   const half=CFG.arcDeg/2*DEG;
   if(P.dodgeT>0){
     P.dodgeT-=dt;sm=CFG.dodge.mult;dx=P.dvx;dy=P.dvy;bodyT=Math.atan2(dy,dx);
-    P.sw=lerpA(P.sw,P.body-.9*P.side,kS);
+    P.sw=lerpA(P.sw,(spear||nk)?P.body:(hammer?hmRest():P.body-.9*P.side),kS);
   }else if(P.state==="idle"){
     bodyT=aimActive?P.aim:(hasMove?Math.atan2(dy,dx):null);
-    P.sw=lerpA(P.sw,P.body-.9*P.side,kS);
+    P.sw=lerpA(P.sw,(spear||nk)?P.body:(hammer?hmRest():P.body-.9*P.side),kS);
   }else if(P.state==="charging"){
     P.t+=dt;sm=CFG.spdCharge;bodyT=P.aim;
-    const ns=P.t>=CFG.chargeS2?2:P.t>=CFG.chargeS1?1:0;
-    if(ns>P.stage){P.stage=ns;const tx=player.x+Math.cos(P.sw)*(CFG.handR+CFG.tipLen),ty=player.y-5+Math.sin(P.sw)*(CFG.handR+CFG.tipLen);
-      addRing(tx,ty,ns===2?46:30,ns===2?"255,235,150":"170,220,255",ns===2?.45:.35);burst(tx,ty,ns===2?14:8,ns===2?["#fff3b0","#ffffff"]:["#bfe6ff","#ffffff"]);sfx(ns===2?"s2":"s1");}
-    P.sw=lerpA(P.sw,P.aim-1.75+(P.stage?Math.sin(now*45)*.03:0),kS);
-    if(P.stage>=1&&Math.random()<dt*30){const a=Math.random()*TAU;sparks.push({x:player.x+Math.cos(P.sw)*30+Math.cos(a)*20,y:player.y-5+Math.sin(P.sw)*30+Math.sin(a)*20,vx:-Math.cos(a)*40,vy:-Math.sin(a)*40,t:0,life:.3,c:P.stage>1?"#fff0a8":"#bfe6ff",s:2});}
+    const ns=(P.t>=CFG.chargeS2?2:P.t>=CFG.chargeS1?1:0);   // v2.5.7 槍も剣と同じ溜め段階(0=通常の突き / 1・2=突進攻撃)
+    if(ns>P.stage){P.stage=ns;const so=spear?spearOrigin(P.sw):[player.x,player.y-5],td=spear?P.spD:(CFG.handR+CFG.tipLen),kp=nk?knPos(P.body,P.side,KN_REST):null,hp=hammer?hmHeadPos():(kp?[player.x+kp[0],player.y+kp[1]]:null),tx=hp?hp[0]:so[0]+Math.cos(P.sw)*td,ty=hp?hp[1]:so[1]+Math.sin(P.sw)*td;   // v2.7.4 ナックルは1発目の拳(次に使う拳)の位置で溜め段階の演出
+      addRing(tx,ty,nk?(ns===2?26:18):(ns===2?46:30),ns===2?"255,235,150":"170,220,255",ns===2?.45:.35);burst(tx,ty,ns===2?14:8,ns===2?["#fff3b0","#ffffff"]:["#bfe6ff","#ffffff"]);sfx(ns===2?"s2":"s1");}
+    P.sw=lerpA(P.sw,hammer?hmRaise(P.aim,hmSgn(P.aim),hmLook())+(P.stage?Math.sin(now*45)*.04:0):(spear||nk)?P.aim:P.aim-1.75+(P.stage?Math.sin(now*45)*.03:0),kS);   // ハンマーは頭上に構える(段階1・2も同じ形で、揺れとエフェクトだけ強まる)
+    if(P.stage>=1&&Math.random()<dt*30){const a=Math.random()*TAU,kp=nk?knPos(P.body,P.side,KN_REST):null,hp=hammer?hmHeadPos():(kp?[player.x+kp[0],player.y+kp[1]]:[player.x+Math.cos(P.sw)*30,player.y-5+Math.sin(P.sw)*30]);sparks.push({x:hp[0]+Math.cos(a)*20,y:hp[1]+Math.sin(a)*20,vx:-Math.cos(a)*40,vy:-Math.sin(a)*40,t:0,life:.3,c:P.stage>1?"#fff0a8":"#bfe6ff",s:2});}
+  }else if(P.state==="swing"&&nk){   // v2.7.3 ナックルの通常攻撃: 攻撃開始時に方向を固定し、左右の拳を交互に前方へ素早く伸ばしてゆっくり引き戻す。プレイヤー自身は前進しない。判定は拳を伸ばしている間(KN_EXT)だけ
+    P.t+=dt;sm=CFG.spdAtk;bodyT=P.aim;
+    const K=KNUCKLE_STATS[EQ.melee];
+    if(!P.kn){P.kn={hand:P.sgn,a:P.aim,d:KN_REST,dh:KN_REST,ext:true};   // hand=今回の拳(+1右/-1左。startSwingのP.sgnで左右交互) / a=固定した攻撃方向 / dh=前回判定した拳の距離 / ext=伸ばし中の判定が未完了
+      const st=P.knStage;P.knStage=0;
+      if(st>0){P.kn.ch={stage:st,mult:st>=2?CFG.mult2:CFG.mult1,cur:1,s2:null};sfx("kn_ch",{st,mat:K.mat,wt:K.weight});}}   // v2.7.4 溜め攻撃: 段階は開始時に固定(ch.stage) / cur=今の拳(1・2発目) / s2=2発目の拳
+    if(P.kn.ch){knChargeAttack(K,P.kn,P.kn.ch);sm=K.spdCharge;}   // 溜め攻撃(2連撃): 移動速度は通常攻撃用(spdAtk)ではなく溜め用(spdCharge)
+    else{
+    const kn=P.kn,u=Math.min(1,P.t/CFG.attackTotal),dmax=K.reach-K.fr;
+    kn.d=u<KN_EXT?KN_REST+(dmax-KN_REST)*(1-(1-u/KN_EXT)*(1-u/KN_EXT)):(()=>{const k=(u-KN_EXT)/(1-KN_EXT);return dmax+(KN_REST-dmax)*(k*k*(3-2*k));})();   // 伸ばし=素早く(減速) / 引き戻し=ゆっくり
+    if(kn.ext){   // 引き戻し中は判定なし。フレームが粗くても伸ばし切る位置まで必ず判定する
+      const dh=u>=KN_EXT?dmax:kn.d;
+      if(knuckleHits(K,kn,kn.dh,dh,P.nm*atkMul()))kn.ext=false;else{kn.dh=dh;if(u>=KN_EXT)kn.ext=false;}
+    }
+    P.sw=kn.a;
+    if(P.t>=CFG.attackTotal){   // 攻撃時間(攻撃間隔を含む)が終われば次の攻撃を受け付ける
+      P.state="idle";P.latch=false;P.kn=null;
+      if(P.buf===1&&P.btn)startCharge();else if(P.buf===2)startSwing();
+      P.buf=0;
+    }
+    }
+  }else if(P.state==="swing"&&spear){   // v2.5.6 槍の突き: その場で前方へ。槍先の距離(P.spD)を時間で動かし、槍先の三角形が触れた敵だけにダメージ / v2.5.7 チャージ突進(P.dash)
+    P.t+=dt;sm=CFG.spdAtk;bodyT=P.aim;
+    const D=P.dash,R=REACH,rest=R-SPEAR_REST;
+    if(D){   // 突進: 方向は開始時に固定・移動入力は無視。プレイヤーと槍先が一緒に前進し、槍先だけが判定(貫通・同じ敵へは1回)。障害物で停止
+      bodyT=P.spA;let d;
+      if(!D.done){const k=Math.min(1,P.t/.06);d=P.sp0+(R-P.sp0)*(1-(1-k)*(1-k));}   // 構えから素早く突き出す
+      else{const rem=Math.max(.001,CFG.attackTotal-D.te),k=Math.min(1,(P.t-D.te)/rem),q=Math.max(0,(k-.25)/.75);d=R+(rest-R)*(q*q*(3-2*q));}   // 突進後、攻撃動作時間内に槍を引き戻す
+      const mv=D.done?0:Math.min(D.dist-D.trav,D.spd*dt),n=Math.max(1,Math.ceil(mv/3)),st=mv/n,ux=Math.cos(P.spA),uy=Math.sin(P.spA),m=D.mult*atkMul(),d0=P.spPrev;
+      let dc=d0,stopped=false;
+      for(let i=0;i<n;i++){   // 3px刻みで進み、そのたびに槍先の判定(取りこぼし防止)
+        if(mv>0){const nx=player.x+ux*st,ny=player.y+uy*st;if(dashBlocked(nx,ny)){stopped=true;break;}player.x=nx;player.y=ny;D.trav+=st;}
+        const dn=d0+(d-d0)*(i+1)/n;spearHits(dc,dn,P.spA,m);dc=dn;
+      }
+      if(stopped)spearHits(dc,d,P.spA,m);
+      P.spPrev=d;P.spD=d;P.sw=P.spA;
+      if(!D.done){player.moving=true;player.walk+=dt*10*1.5;if(D.trav>=D.dist-1e-6){D.done=true;D.te=P.t;player.moving=false;}}
+      if(stopped||P.t>=CFG.attackTotal){   // 障害物で停止 or 攻撃動作が終われば通常の待機へ(追加硬直なし)
+        spearDashEnd();P.state="idle";P.latch=false;if(!stopped)P.spD=rest;
+        if(P.buf===1&&P.btn)startCharge();else if(P.buf===2)startSwing();
+        P.buf=0;
+      }
+    }else{
+    if(P.prev===null){P.prev=0;P.spA=P.aim;P.sp0=P.spD;P.spPrev=P.spD;}   // 突き開始時に方向を固定
+    const u=Math.min(1,P.t/CFG.swingDur);let d;
+    if(u<.4){const k=u/.4;d=P.sp0+(R-P.sp0)*(1-(1-k)*(1-k));}            // 突き出し(減速しながらリーチ先端へ)
+    else if(u<.55)d=R;                                                      // 突き出したまま保持
+    else{const k=(u-.55)/.45;d=R+(rest-R)*(k*k*(3-2*k));}                  // 引き戻し
+    spearHits(P.spPrev,d,P.spA,P.nm*atkMul());P.spPrev=d;P.spD=d;P.sw=P.spA;
+    if(P.t>=CFG.attackTotal){   // 攻撃動作が終われば次の攻撃を受け付ける(独立クールダウンなし)
+      P.state="idle";P.latch=false;P.spD=rest;
+      if(P.buf===1&&P.btn)startCharge();else if(P.buf===2)startSwing();
+      P.buf=0;
+    }
+    }
   }else if(P.state==="swing"){
     P.t+=dt;sm=CFG.spdAtk;bodyT=P.aim;
     const u=P.t/CFG.swingDur,bl=CFG.blendFrac,s0=P.aim-P.sgn*half;let ang;
     if(u<bl){const k=u/bl;ang=lerpA(P.a0,s0,k*k*(3-2*k));}
     else{const v=Math.min(1,(u-bl)/(1-bl)),e=1-(1-v)*(1-v);ang=P.aim+P.sgn*(-half+2*half*e);}
-    if(u>=bl&&u<=1.0001){
-      if(P.prev!==null){checkHits(P.prev,ang,atkMul());addTrail(P.prev,ang,0);}
+    if(hammer){   // v2.6.3 ハンマー: 振りの途中(打撃タイミング)の短い間だけ円形判定を発生。フレームが粗くても最低1回は判定する
+      const H=P.hm||(P.hm={stage:0,mult:1,fired:false});
+      if(H.s===undefined){H.s=hmSgn(P.aim);H.l0=P.hl;}
+      ang=hmAng(H,u);   // v2.6.4 振りかぶり→振り下ろし→打撃→構えへ戻る
+      if(u>=HAMMER_HIT0&&(u<=HAMMER_HIT1||!H.fired)){if(!H.fired)sfx("hm_hit",H.stage);H.fired=true;hammerHits(H.stage,H.mult*P.nm*atkMul());}   // 打撃音は判定の発生と同時に1回だけ
+      if(u>=bl)P.prev=ang;
+    }else if(u>=bl&&u<=1.0001){
+      if(P.prev!==null){checkHits(P.prev,ang,P.nm*atkMul());addTrail(P.prev,ang,0);}
       P.prev=ang;
     }
     P.sw=ang;
     if(P.t>=CFG.attackTotal){
-      P.state="idle";P.latch=false;
+      P.state="idle";P.latch=false;P.hm=null;
       if(P.buf===1&&P.btn)startCharge();else if(P.buf===2)startSwing();
       P.buf=0;
     }
@@ -880,14 +1637,23 @@ function gameUpdate(dt,dx,dy){
     P.prev=ang;P.sw=ang;P.body=ang-P.off;   // 体と剣が一体で時計回りに回転
     if(u>=1){P.state="idle";P.latch=false;P.sw=P.base;P.body=P.body;}
   }
+  if(BOW.cd>0)BOW.cd=Math.max(0,BOW.cd-dt);   // v2.8.7 最低射撃間隔(ゲーム内時間。インベントリ・ショップ中は gameUpdate ごと停止)
+  arrowsUpdate(dt);   // v2.8.2 矢の飛行・命中・落下(プレイヤーの移動・旋回とは独立)
+  if(BOW.btn){   // v2.8.1 弓の溜め: ゲーム内時間で段階が上がる(最大2) / 溜め中の移動速度は重量ごと / 向きは照準(v2.8.2 自由な角度)
+    if(!canBow()||P.state!=="idle"||P.dodgeT>0)cancelAtk();
+    else{const bs=BOW.stage;BOW.t+=dt;BOW.stage=BOW.t>=BOW_CH.s2?2:BOW.t>=BOW_CH.s1?1:0;BOW.aim=bowAimNow(BOW.src).ang;sm=BOW.spd;bodyT=BOW.aim;
+      if(BOW.stage>bs)sfx(BOW.stage>=2?"s2":"s1");}   // v2.8.8 溜め段階の移行音(近接と同じ音・到達した瞬間に1回)
+  }
+  if(spear&&P.state!=="swing"){const tgt=REACH-(P.state==="charging"?SPEAR_PULL:SPEAR_REST)+(P.state==="charging"&&P.stage?Math.sin(now*45)*.7*P.stage:0);P.spD+=(tgt-P.spD)*(1-Math.exp(-dt*18));}   // 槍の構え(長押し中は大きく引く)
+  if(hammer&&P.state!=="swing")P.hl+=((P.state==="charging"?1:0)-P.hl)*(1-Math.exp(-dt*14));   // v2.6.4 ハンマーの手の持ち上げ(溜め中=頭上 / 待機=下ろす)
   if(bodyT!==null)P.body=lerpA(P.body,bodyT,1-Math.exp(-dt*CFG.turnRate));
-  movePlayer(dx,dy,dt,sm*(wasDodge?1:spdMul()));
+  if(!(spear&&P.state==="swing"&&P.dash&&!P.dash.done))movePlayer(dx,dy,dt,sm*(wasDodge?1:spdMul()));   // 槍の突進中は移動入力を無視(突進の移動だけ)
   player.faceX=Math.cos(P.body);player.faceY=Math.sin(P.body);
   // ダミー更新
   for(const d of dummies){
     if(d.flash>0)d.flash-=dt;if(d.glow>0)d.glow-=dt;
     if(d.kb){
-      d.kb.t+=dt;const step=kbStep(d.kb.t,CFG.kb.dist,CFG.kb.dur,dt),T=CFG.kb.dur;
+      d.kb.t+=dt;const step=kbStep(d.kb.t,d.kb.dist??CFG.kb.dist,CFG.kb.dur,dt),T=CFG.kb.dur;
       const nx=d.x+d.kb.x*step,ny=d.y+d.kb.y*step;
       if(blocked(nx,ny)||outW(nx,ny))d.kb=null;else{d.x=nx;d.y=ny;}
       if(d.kb&&d.kb.t>=T)d.kb=null;
@@ -902,10 +1668,168 @@ function gameUpdate(dt,dx,dy){
 }
 // ---- 描画 ----
 const SWORD_LOOK={wooden_sword:{lf:1,wf:1,gf:1},wooden_dagger:{lf:.5,wf:.55,gf:.7},wooden_longsword:{lf:1.25,wf:1.5,gf:1.2},stone_dagger:{lf:.5,wf:.55,gf:.7,stone:1},stone_sword:{lf:1,wf:1,gf:1,stone:1},stone_longsword:{lf:1.25,wf:1.5,gf:1.2,stone:1},iron_dagger:{lf:.5,wf:.55,gf:.7,iron:1},iron_sword:{lf:1,wf:1,gf:1,iron:1},iron_longsword:{lf:1.25,wf:1.5,gf:1.2,iron:1},ragged_sword:{lf:1,wf:1,gf:1,ragged:1}};   // v2.5.5a ボロボロの剣を追加(寸法は木のソードと同一) // v2.5.4b 鉄剣を追加   // v2.5.1b 装備武器の見た目(長さ・幅・鍔の倍率。判定・射程は変更しない)
-function drawSwordLocal(){
-  if(!canMelee())return;   // 近接武器を持っていない間は剣を描かない
+// v2.5.5a-fix7 剣先(最外ピクセル)を武器種の設定射程(WEAPON_RANGE)に一致させる横倍率。判定・射程は変更しない(見た目を判定側に合わせる)
+function swordScaleX(lk){const w=WEAPON_STATS[EQ.melee],reach=PLAYER_W*WEAPON_RANGE[(w&&w.kind)||"sword"];return (reach-CFG.handR-11.5)/((lk.ragged?31:32)-11.5);}
+// v2.5.6 槍の描画: 槍先は当たり判定(spearHeadTri)と同じ三角形(幅=tipW)を外形として塗る。柄は判定なし
+// v2.5.7 持ち方: 軸を右手側へSPEAR_OFFずらす(判定も同じ軸)。layer=0: 体の後ろに描く分 / 1: 体の前に描く分。v2.5.11 槍専用の腕・手の描画は削除(プレイヤー本来のスプライトの腕のみ)
+function drawSpearLocal(layer){
+  const w=WEAPON_STATS[EQ.melee],a=P.sw,d=P.spD,W=w.tipW,L=W*SPEAR_HEAD_RATIO,hw=W/2,len=Math.round(w.reach*.8);
+  const sa=Math.sin(a),ca=Math.cos(a),ox=-SPEAR_OFF*sa,oy=-5,away=sa<-.25,toward=sa>.25;   // away=奥向き(槍は体の後ろ) / toward=手前向き(手より後ろの柄は体の後ろ)
+  const hd=Math.max(1,Math.min(d-L-3,4+(d-(w.reach-SPEAR_REST))*.4));                       // 手の位置(軸上): 構えで胸の近く・突き出しで腕が伸びる
+  const tail=d-L-len,hb=d-L;
+  const shaft=(x0,x1)=>{if(x1<=x0)return;const l=x1-x0;ctx.fillStyle="#5a3a20";ctx.fillRect(x0,-1.5,l+1,3);ctx.fillStyle="#8a5a2c";ctx.fillRect(x0+1,-.5,l-1,2);ctx.fillStyle="#b57f43";ctx.fillRect(x0+1,-1,l-1,.8);};   // 柄
+  const head=()=>{
+    if(w.mat==="stone"){   // v2.5.16 石の槍先: 欠けのある暗い縁取り(判定の三角形の内側に収める)+上明/下暗の面+斑点+柄との蔓の巻き
+      const eg=(fr)=>{const o=[];for(const[u,k]of fr)o.push([d-L+u*L,Math.max(0,hw*(1-u)-k)]);return o;};
+      const up=eg([[0,0],[.28,0],[.28,.8],[.5,.8],[.5,0],[.72,0],[.72,.6],[.9,.6]]),lo=eg([[.9,.5],[.7,.5],[.7,0],[.45,0],[.45,.7],[.22,.7],[.22,0],[0,0]]);
+      ctx.fillStyle="#3a3f45";ctx.beginPath();ctx.moveTo(d,0);for(let i=up.length-1;i>=0;i--)ctx.lineTo(up[i][0],-up[i][1]);for(let i=lo.length-1;i>=0;i--)ctx.lineTo(lo[i][0],lo[i][1]);ctx.fill();
+      ctx.fillStyle="#8c9096";ctx.beginPath();ctx.moveTo(d-.9,0);ctx.lineTo(d-L+.6,hw-.9);ctx.lineTo(d-L+.6,-hw+.9);ctx.fill();
+      ctx.fillStyle="#c3c8cc";ctx.beginPath();ctx.moveTo(d-.9,0);ctx.lineTo(d-L+.6,-hw+.9);ctx.lineTo(d-L+.6,-.2);ctx.fill();
+      ctx.fillStyle="#666c73";ctx.beginPath();ctx.moveTo(d-1.2,.3);ctx.lineTo(d-L+.6,.3);ctx.lineTo(d-L+.6,hw-.9);ctx.fill();
+      ctx.fillStyle="#4e545a";ctx.fillRect(d-L*.5,hw*.25,.9,.9);ctx.fillRect(d-L*.72,-hw*.2,.8,.8);
+      ctx.fillStyle="#9a7a45";ctx.fillRect(d-L-1.6,-2.2,2.6,4.4);ctx.fillStyle="#4b3a20";ctx.fillRect(d-L-.7,-2.2,.7,4.4);   // 蔓の巻き
+      return;
+    }
+    if(w.mat==="iron"){   // v2.5.18 鉄の槍先: 判定の三角形と同じ外形の暗い輪郭+鉄の地色・上面ハイライト・下面の影+中央の稜線+反射+金属の袋穂(柄との接合部)
+      ctx.fillStyle="#2f353b";ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d-L,hw);ctx.lineTo(d-L,-hw);ctx.fill();
+      ctx.fillStyle="#b4bdc4";ctx.beginPath();ctx.moveTo(d-.9,0);ctx.lineTo(d-L+.6,hw-.8);ctx.lineTo(d-L+.6,-hw+.8);ctx.fill();
+      ctx.fillStyle="#eef3f6";ctx.beginPath();ctx.moveTo(d-.9,0);ctx.lineTo(d-L+.6,-hw+.8);ctx.lineTo(d-L+.6,-.2);ctx.fill();
+      ctx.fillStyle="#6b7680";ctx.beginPath();ctx.moveTo(d-1.2,.3);ctx.lineTo(d-L+.6,.3);ctx.lineTo(d-L+.6,hw-.8);ctx.fill();
+      ctx.fillStyle="#8f9aa2";ctx.fillRect(d-L+.8,-.2,L-2.2,.5);
+      ctx.fillStyle="#ffffff";ctx.fillRect(d-L*.55,-hw*.45,.9,.7);
+      ctx.fillStyle="#2f353b";ctx.fillRect(d-L-2.2,-2.3,3.4,4.6);ctx.fillStyle="#7d838c";ctx.fillRect(d-L-1.8,-2,2.6,4);ctx.fillStyle="#d9e0e5";ctx.fillRect(d-L-1.8,-2,2.6,1);ctx.fillStyle="#4a4f57";ctx.fillRect(d-L-1.8,1.1,2.6,.9);   // 袋穂
+      return;
+    }
+    ctx.fillStyle="#5a3a20";ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d-L,hw);ctx.lineTo(d-L,-hw);ctx.fill();                                 // 槍先の外形(=当たり判定の三角形)
+    ctx.fillStyle="#b9803f";ctx.beginPath();ctx.moveTo(d-.8,0);ctx.lineTo(d-L+.6,hw-.7);ctx.lineTo(d-L+.6,-hw+.7);ctx.fill();
+    ctx.fillStyle="#dba862";ctx.beginPath();ctx.moveTo(d-.8,0);ctx.lineTo(d-L+.6,-hw+.7);ctx.lineTo(d-L+.6,0);ctx.fill();
+  };
+  const local=fn=>{ctx.save();ctx.translate(ox,oy);ctx.rotate(a);fn();ctx.restore();};
+  if(layer===0){
+    if(away)local(()=>{shaft(tail,hb);head();});
+    else if(toward)local(()=>shaft(tail,hd));
+  }else{
+    if(!away)local(()=>{shaft(toward?hd:tail,hb);head();});
+  }
+}
+// ---- v2.6.4 木のハンマーの描画: 手の位置(既存の剣と同じ手の軌道)を支点に、柄(手の後ろに柄尻)+頭部(柄と直角の木の塊)。判定円の中心に頭部が来る。腕は新規追加しない(体のスプライトの腕のまま) ----
+function drawHammerLocal(){
+  const lk=hmLook(),a=P.sw,dh=hmDh(lk),ht=lk.ht,hh=ht/2,x0=-lk.bt,hd=lk.hd,hw=lk.hw,h2=hw/2,hx0=dh-hd/2;
+  ctx.save();ctx.translate(Math.round(Math.cos(a)*CFG.handR),Math.round(-5+Math.sin(a)*CFG.handR-P.hl*lk.lift));ctx.rotate(a);
+  const R=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  R("#4a2f1b",x0-1,-hh-1,hx0-x0+2,ht+2);                                   // 柄の輪郭
+  R("#8a5a2c",x0,-hh,hx0-x0+1,ht);R("#b57f43",x0,-hh,hx0-x0+1,Math.max(1,ht*.35));R("#5a3a20",x0,hh-1,hx0-x0+1,1);   // 柄(木の地色・上の明部・下の影)
+  R("#523419",-2,-hh,1,ht);R("#523419",1,-hh,1,ht);R("#6e4a2b",-1,-hh,2,ht);   // 手の位置の握り(巻き)
+  R("#4a2f1b",x0-1,-hh-1,2,ht+2);R("#6e4a2b",x0,-hh,1,ht);                // 柄尻の膨らみ
+  if(WEAPON_STATS[EQ.melee].mat==="stone"){   // v2.6.5-B 石の頭部: 暗い縁取り+灰色の石地+左右の明暗+欠け+斑点+ひび。外形は木の頭部と同じ範囲(重量ごとの大きさの差を維持)
+    R("#3a3f45",hx0-1,-h2-1,hd+2,hw+2);                                       // 頭部の輪郭
+    R("#8c9096",hx0,-h2,hd,hw);                                               // 石の地色
+    R("#c3c8cc",hx0,-h2,hd,2);R("#5d6268",hx0,h2-2,hd,2);                     // 上=明 / 下=暗
+    R("#aeb3b8",hx0+hd-1,-h2+2,1,hw-4);R("#666c73",hx0,-h2+2,1,hw-4);        // 打撃面(外側)の明部・柄側の暗部
+    R("#3a3f45",hx0,-h2,1,1);R("#3a3f45",hx0+hd-1,h2-1,1,1);                  // 角の欠け
+    if(hw>=12){R("#3a3f45",hx0+hd-1,-h2,1,1);R("#3a3f45",hx0,h2-1,1,1);}      // 大きい頭部は欠けが多い
+    R("#d0d4d7",hx0+1,-h2+2,1,1);R("#5f646b",hx0+hd-2,-h2+3,1,1);             // 白い粒・暗い粒
+    if(hw>=12){R("#5f646b",hx0+1,h2-4,1,1);R("#d0d4d7",hx0+hd-3,-h2+4,1,1);R("#4a4f55",hx0+2,-h2+5,hd-4,1);}   // 斑点・ひび
+    R("#9a7a45",hx0-1,-hh-1,2,ht+2);R("#4b3a20",hx0-1,-hh-1,1,ht+2);        // 蔓の巻き(石の頭部を柄に固定)
+  }else if(WEAPON_STATS[EQ.melee].mat==="iron"){   // v2.6.7 鉄の頭部: 暗い鋼の縁取り+銀灰の地色+上面の強い反射・下面の影+打撃面の白い反射+金属の締め金。外形は木の頭部と同じ範囲(重量ごとの大きさの差を維持)
+    R("#2a3037",hx0-1,-h2-1,hd+2,hw+2);                                       // 頭部の輪郭(暗い鋼色)
+    R("#aab3ba",hx0,-h2,hd,hw);                                               // 鉄の地色
+    R("#eef3f6",hx0,-h2,hd,2);R("#5b6670",hx0,h2-2,hd,2);                      // 上=強い反射 / 下=影
+    R("#d4dce1",hx0+hd-1,-h2+2,1,hw-4);R("#6a757f",hx0,-h2+2,1,hw-4);         // 打撃面(外側)の明部・柄側の暗部
+    R("#ffffff",hx0+hd-2,-h2+1,1,1);                                          // きらめき
+    if(hw>=12){R("#7d8890",hx0+1,-h2+3,hd-3,1);R("#7d8890",hx0+1,h2-4,hd-3,1);}   // 大きい頭部は面取りの線
+    R("#3a424a",hx0-1,-hh-1,2,ht+2);R("#7d8890",hx0-1,-hh-1,1,1);              // 鉄の締め金(柄との接合部)
+    if(hw>=12){R("#3a424a",hx0+hd-3,-h2,1,hw);}                                // 大きい頭部は外側にも帯金
+  }else{
+  R("#4a2f1b",hx0-1,-h2-1,hd+2,hw+2);                                       // 頭部の輪郭
+  R("#b9803f",hx0,-h2,hd,hw);                                               // 頭部の地色
+  R("#dba862",hx0,-h2,hd,2);R("#8f5f2e",hx0,h2-2,hd,2);                     // 両端の明暗(上=明 / 下=暗)
+  R("#dba862",hx0+hd-1,-h2+2,1,hw-4);R("#a56f35",hx0,-h2+2,1,hw-4);        // 打撃面(外側)の明部・柄側の暗部
+  R("#a56f35",hx0+1,-h2+3,hd-2,1);if(hw>=12)R("#a56f35",hx0+1,h2-4,hd-2,1);   // 木目
+  R("#6e4a2b",hx0-1,-hh-1,2,ht+2);                                          // 柄と頭部の接合部(つなぎ)
+  }
+  ctx.restore();
+}
+// ---- v2.7.3 ナックルの描画: 拳は当たり判定(半径K.fr の円)と同じ位置・大きさ。素材で配色、重量で大きさ(fr)と形状を変える。構え中は左右とも体の前に置き、攻撃中は今回の拳だけが前へ伸びる ----
+function drawFistAt(K,a,hs,d,punch,glow,trail){   // v2.7.7 trail=伸ばし中の軌跡(1=通常 / 2=溜め攻撃。表示のみ)
+  const p=knPos(a,hs,d),fr=K.fr,pal=KN_PAL[K.mat],R=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  {   // v2.7.7 腕: 肩(体側)から拳の手首まで一本につなぐ(拳が腕から離れて見えない)。袖口+素肌+下側の影
+    const s=knPos(a,hs,2),wx=p[0]-Math.cos(a)*(fr+1),wy=p[1]-Math.sin(a)*(fr+1),L=Math.hypot(wx-s[0],wy-s[1]);
+    if(L>1){ctx.save();ctx.translate(Math.round(s[0]),Math.round(s[1]));ctx.rotate(Math.atan2(wy-s[1],wx-s[0]));
+      R("#8e2931",-1,-2,Math.min(4,L),4);R("#b83b3b",-1,-2,Math.min(4,L),1);   // 袖
+      if(L>4){R("#c99a62",3,-1.5,L-3,3);R("#a87b45",3,.5,L-3,1);}   // 素肌の腕
+      ctx.restore();}
+  }
+  ctx.save();ctx.translate(Math.round(p[0]),Math.round(p[1]));ctx.rotate(a);
+  if(trail&&d>KN_REST+1){const tl=Math.min(d-KN_REST,trail>=2?12:8),th=fr*(trail>=2?1.3:.9);R(trail>=2?"rgba(255,255,255,.28)":"rgba(255,255,255,.2)",-fr-1-tl,-th/2,tl,th);}   // 拳を伸ばす間の軌跡(細く短く・敵や自分を覆わない)
+  R(pal[0],-fr-1,-fr-1,fr*2+2,fr*2+2);R(pal[1],-fr,-fr,fr*2,fr*2);                  // 輪郭・地色
+  R(pal[2],-fr,-fr,fr*2,2);R(pal[3],-fr,fr-2,fr*2,2);                                // 上=明 / 下=暗
+  R(pal[0],fr-3,-fr+1,1,fr*2-2);                                                     // 指の付け根の溝
+  if(K.mat==="leather"){R(pal[3],-2,-fr,2,fr*2);R(pal[2],fr-2,-fr+2,1,2);}            // 革: 手の甲の革ベルト
+  else if(K.mat==="stone"){R(pal[0],fr-2,-fr,2,1);R(pal[0],-fr,fr-1,2,1);R("#d0d4d7",1,-fr+2,1,1);R("#4a4f55",-1,1,2,1);if(fr>=5)R("#5f646b",fr-4,fr-4,1,1);}   // 石: 欠け・斑点
+  else{R(pal[2],fr-2,-fr+1,2,2);R(pal[2],fr-2,-1,2,2);R(pal[2],fr-2,fr-3,2,2);R(pal[3],-2,-fr,1,fr*2);R("#ffffff",1,-fr+1,1,1);}   // 鉄: 拳頭の金属プレート・継ぎ目・反射
+  if(K.weight==="normal"){R(pal[0],fr-1,-fr-1,2,fr*2+2);R(pal[2],fr-1,-fr,1,fr*2);}     // フィストガード: 拳頭を覆うガード板
+  if(K.weight==="heavy"){R(pal[0],-fr-1,-fr-1,3,fr*2+2);R(pal[3],-fr,-fr,1,fr*2);R(pal[0],fr-1,-fr-1,2,fr*2+2);R(pal[2],fr-1,-fr,1,fr*2);}   // ヘビーナックル: 厚い手首の帯+頑丈な拳頭
+  if(glow){   // v2.7.4 溜め段階の発光(表示のみ・判定なし): 第1段階=青 / 第2段階=黄(より強く大きい)
+    const r=fr+(glow>=2?8:5)+Math.sin(performance.now()/60)*1.2,c=glow>=2?"255,226,110":"110,185,255",g=ctx.createRadialGradient(0,0,1,0,0,r);
+    g.addColorStop(0,`rgba(${c},${glow>=2?.8:.6})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);
+  }
+  ctx.restore();
+}
+function drawKnuckleLocal(){
+  const K=KNUCKLE_STATS[EQ.melee];if(!K)return;
+  const pk=(P.state==="swing"&&P.kn)?P.kn:null,ch=pk&&pk.ch;
+  if(ch){   // v2.7.4 溜め攻撃: 1発目(pk.hand)と2発目(反対の拳)。発光は1発目→2発目へ移る。動作中の拳は攻撃方向、構えの拳は体の向き
+    const s2=ch.s2,fist=(hs,sh)=>{const d=sh?sh.d:KN_REST,ext=d>KN_REST+.5;drawFistAt(K,ext?pk.a:P.body,hs,d,ext,(s2?sh===s2:sh===pk)?ch.stage:0,sh&&sh.ext?2:0);};
+    if(s2){fist(pk.hand,pk);fist(-pk.hand,s2);}else{fist(-pk.hand,null);fist(pk.hand,pk);}
+    return;
+  }
+  const chg=P.state==="charging"&&P.stage>=1,hp=pk?pk.hand:(chg?P.side:1);   // 溜め中(段階1・2)は次に使う拳(1発目)が発光
+  for(const hs of [-hp,hp]){   // 攻撃しない側の拳を先に、攻撃中の拳を最後(手前)に描く
+    if(pk&&hs===pk.hand)drawFistAt(K,pk.a,hs,pk.d,true,0,pk.ext?1:0);else drawFistAt(K,P.body,hs,KN_REST,false,(chg&&hs===hp)?P.stage:0);
+  }
+}
+// ---- v2.8.8 弓の構え・引き絞り・発射後の弦の揺れ(表示専用。判定・性能には影響しない) ----
+const BOW_LOOK={wood:["#8a5a2c","#c08a4c"],ancient_wood:["#7d6e32","#c4b25a"],black_wood:["#2b2733","#6a6088"],ragged:["#6a5232","#8c7450"]};
+const bowDrawAng=()=>BOW.btn?BOW.aim:P.body;
+function drawBowGlow(x,y,r,stg){   // 第1段階=青 / 第2段階=黄
+  const c=stg>=2?"255,226,122":"127,196,255",g=ctx.createRadialGradient(x,y,1,x,y,r);
+  g.addColorStop(0,`rgba(${c},${stg>=2?.7:.55})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+}
+// v2.8.9 弓本体(弓身・素材の飾り・弦)。ゲーム画面とインベントリのプレビューで共用
+function drawBowBody(c,st,h,pull){
+  const pal=BOW_LOOK[st.mat]||BOW_LOOK.wood,w={light:1.7,normal:2.2,heavy:3}[st.weight];
+  const R=(col,x,y,rw,rh)=>{c.fillStyle=col;c.fillRect(x,y,rw,rh);};
+  const limb=(col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(-2,-h);c.quadraticCurveTo(7+pull*.3,0,-2,h);c.stroke();};
+  limb("#1b1410",w+1.4);limb(pal[0],w);limb(pal[1],.8);
+  if(st.mat==="ancient_wood"){R("#6f9e42",.6,-h*.55,2,2);R("#6f9e42",.6,h*.4,2,2);}   // 古木: 苔
+  if(st.mat==="black_wood"){R("#a4a4b8",1,-h*.65,1,3);R("#a4a4b8",1,h*.4,1,2);}       // 黒木: 艶
+  if(st.weight==="heavy"){R("#d0b070",-2.5,-h-1,2,2);R("#d0b070",-2.5,h-1,2,2);}      // ロングボウ: 端の補強
+  c.strokeStyle="#e8e0c0";c.lineWidth=.8;c.beginPath();c.moveTo(-2,-h);c.lineTo(-2-pull,0);c.lineTo(-2,h);c.stroke();   // 弦
+}
+const bowHalfLen=st=>st.weight==="light"?8:st.weight==="heavy"?12:10;
+function drawBowLocal(){
+  const st=BOW_STATS[EQ.ranged],h=bowHalfLen(st),a=bowDrawAng(),stg=BOW.btn?BOW.stage:0;
+  const el=BOW.cd>0?BOW_MIN_INT[st.weight]-BOW.cd:1,snap=(!BOW.btn&&el<.15)?Math.sin(el*120)*(1-el/.15):0;   // 発射直後の反動
+  const pull=BOW.btn?Math.min(1,BOW.t/.2)*4+stg*1.5:snap*2;
+  ctx.save();ctx.translate(Math.round(Math.cos(a)*11),Math.round(-5+Math.sin(a)*11));ctx.rotate(a);ctx.translate(-Math.abs(snap)*1.5,0);
+  drawBowBody(ctx,st,h,pull);
+  if(BOW.btn){
+    const tip=ARROW_LEN-2-pull;
+    ctx.save();ctx.translate(tip,0);drawArrowShape(ARROW_PAL[st.mat]||ARROW_PAL.wood);ctx.restore();   // つがえた矢
+    if(stg>=1){drawBowGlow(2,0,h+(stg>=2?5:3),stg);drawBowGlow(tip,0,stg>=2?8:6,stg);}
+  }
+  ctx.fillStyle="#e0ac82";ctx.fillRect(1,-2,4,4);if(BOW.btn)ctx.fillRect(-4-pull,-2,4,4);   // 弓を持つ手 / 弦を引く手
+  ctx.restore();
+}
+function drawSwordLocal(layer){
+  if(canBow()){if(layer===undefined||layer===(Math.sin(bowDrawAng())<-.25?0:1))drawBowLocal();return;}   // v2.8.8 弓選択中(槍装備時の前後2回呼び出しでも1回だけ描く)
+  if(!canMelee())return;
+  if(meleeIsKnuckle()){drawKnuckleLocal();return;}   // v2.7.3 ナックル
+  if(meleeIsSpear()){drawSpearLocal(layer);return;}   // 近接武器を持っていない間は剣を描かない
+  if(meleeIsHammer()){drawHammerLocal();return;}      // v2.6.4 ハンマー
   const lk=SWORD_LOOK[EQ.melee]||SWORD_LOOK.wooden_sword,lf=lk.lf,wf=lk.wf,gf=lk.gf;
-  const a=P.sw,sx=(SWORD_BASE_TIP-11.5)/19.5*lf;
+  const a=P.sw,sx=swordScaleX(lk);
   ctx.save();ctx.translate(Math.round(Math.cos(a)*CFG.handR),Math.round(-5+Math.sin(a)*CFG.handR));ctx.rotate(a);
   const R=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   R("#4a2f1b",-3.5,-2.5,4,5);R("#4a2f1b",8.5,-5*gf,3.5,10*gf);
@@ -990,14 +1914,50 @@ function drawDummy(d,left,top){
 function drawFx(left,top){
   const f=CFG.fx;
   // 攻撃範囲(攻撃中・チャージ中):チャージ段階0=薙ぎ払い(120°) / 段階1以上=回転斬り(360°)
-  if(P.state==="swing"||P.state==="spin"||P.state==="charging"){
+  // v2.6.3 ハンマーの攻撃範囲(既存の範囲表示と同じ色・透明度・表示タイミング): 当たり判定と同じ円。溜め中は段階0=通常半径 / 段階1以上=溜め半径(段階色)
+  if((P.state==="swing"||P.state==="charging")&&meleeIsHammer()){
+    const ch=P.state==="charging",stg=ch?P.stage:(P.hm?P.hm.stage:0),C=hammerCircle(stg);
+    const col=ch?(P.stage>=2?"255,226,122":P.stage===1?"127,196,255":"220,240,255"):(stg>=2?"255,226,122":stg===1?"127,196,255":"200,230,255"),am=ch?1.8:1;
+    ctx.fillStyle=`rgba(${col},${f.rangeAlpha*am})`;ctx.strokeStyle=`rgba(${col},${Math.min(.8,f.rangeAlpha*2.5*am)})`;ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(C.x-left,C.y-top,C.r,0,TAU);ctx.fill();ctx.stroke();
+  }
+  if((P.state==="swing"||P.state==="spin"||P.state==="charging")&&!meleeIsSpear()&&!meleeIsHammer()&&!meleeIsKnuckle()){   // 槍・ハンマー・ナックルは剣の範囲表示・斬撃を使わない
     const cx=player.x-left,cy=player.y-5-top,ch=P.state==="charging";
     const col=ch?(P.stage>=2?"255,226,122":P.stage===1?"127,196,255":"220,240,255"):"200,230,255",am=ch?1.8:1;
     ctx.fillStyle=`rgba(${col},${f.rangeAlpha*am})`;ctx.strokeStyle=`rgba(${col},${Math.min(.8,f.rangeAlpha*2.5*am)})`;ctx.lineWidth=1;
     ctx.beginPath();
-    if(P.state==="swing"||(ch&&P.stage===0)){const h=CFG.arcDeg/2*DEG;ctx.moveTo(cx,cy);ctx.arc(cx,cy,CFG.trailOut,P.aim-h,P.aim+h);ctx.closePath();}
+    if(P.state==="swing"||(ch&&P.stage<=1)){const h=CFG.arcDeg/2*DEG;ctx.moveTo(cx,cy);ctx.arc(cx,cy,CFG.trailOut,P.aim-h,P.aim+h);ctx.closePath();}
     else ctx.arc(cx,cy,CFG.trailOut,0,TAU);
     ctx.fill();ctx.stroke();
+  }
+  // v2.7.5 ナックルの攻撃予測表示(表示専用): 扇形→長方形。攻撃方向(固定済みの向き)へ、重量ごとに 長さ×幅=20×20/25×25/30×30px。長方形の先端=拳が届く位置(K.reach)、そこから長さ分だけ手前に向けて配置。通常攻撃・溜め攻撃とも同じ長方形(溜め段階で拡張しない)。色・透明度・表示タイミングはv2.7.3と同じ。ダメージ判定には使わない(判定は拳そのもの)
+  if((P.state==="swing"||P.state==="charging")&&meleeIsKnuckle()){
+    const K=KNUCKLE_STATS[EQ.melee],a=(P.state==="swing"&&P.kn)?P.kn.a:P.aim,cx=player.x-left,cy=player.y-5-top;
+    const L=KN_PRED_SIZE[K.weight]||K.reach,Wd=L;
+    // v2.7.6 色を他武器(ハンマー等)と統一: 溜め中=段階色(段階0=220,240,255 / 1=127,196,255 / 2=255,226,122)・濃さ×1.8 / 溜め攻撃の実行中=溜め段階色(濃さ×1) / 通常攻撃=通常色(200,230,255)。形状・寸法は変更なし
+    const chg=P.state==="charging",kst=chg?P.stage:(P.kn&&P.kn.ch?P.kn.ch.stage:P.knStage),col=chg?(kst>=2?"255,226,122":kst===1?"127,196,255":"220,240,255"):(kst>=2?"255,226,122":kst===1?"127,196,255":"200,230,255"),am=chg?1.8:1;
+    ctx.fillStyle=`rgba(${col},${f.rangeAlpha*am})`;ctx.strokeStyle=`rgba(${col},${Math.min(.8,f.rangeAlpha*2.5*am)})`;ctx.lineWidth=1;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
+    ctx.beginPath();ctx.rect(K.reach-L,-Wd/2,L,Wd);ctx.fill();ctx.stroke();
+    ctx.restore();
+  }
+  // v2.8.1 弓の攻撃予測(表示専用) / v2.8.2 照準角度に完全連動(8方向に丸めない)・画面端の補助表示(drawBowPred)。色は溜め段階色(通常=220,240,255 / 溜め1=青 / 溜め2=黄)・濃さは他武器の溜め中と同じ
+  if(BOW.btn&&canBow())drawBowPred(left,top,f);
+  drawArrows(left,top);   // v2.8.2 矢
+  // v2.5.7 槍専用の攻撃範囲(色・透明度・表示タイミングは剣と同じ): 通常=槍先の幅の細長い範囲 / チャージ・突進=段階色+突進50px分を含む範囲
+  if((P.state==="swing"||P.state==="charging")&&meleeIsSpear()){
+    const w=WEAPON_STATS[EQ.melee],ch=P.state==="charging",D=ch?null:P.dash,stg=D?D.stage:P.stage,dash=!!D||(ch&&stg>=2);
+    const a=ch?P.aim:P.spA,sa=Math.sin(a),ox=(D?D.sx:player.x)-SPEAR_OFF*sa-left,oy=(D?D.sy:player.y)-5-top;
+    const cs=ch?P.stage:(D?D.stage:(P.nm>1?1:0)),col=cs>=2?"255,226,122":cs===1?"127,196,255":(ch?"220,240,255":"200,230,255"),am=ch?1.8:1,tw=w.tipW,hl=tw*SPEAR_HEAD_RATIO,end=REACH+(dash?SPEAR_DASH_DIST:0);
+    ctx.save();ctx.translate(ox,oy);ctx.rotate(a);
+    ctx.fillStyle=`rgba(${col},${f.rangeAlpha*am})`;ctx.strokeStyle=`rgba(${col},${Math.min(.8,f.rangeAlpha*2.5*am)})`;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(8,-tw/2);ctx.lineTo(end-hl,-tw/2);ctx.lineTo(end,0);ctx.lineTo(end-hl,tw/2);ctx.lineTo(8,tw/2);ctx.closePath();ctx.fill();ctx.stroke();
+    if(dash){   // 突進区間(槍の通常リーチの先から50px)の境界線と、段階を示すシェブロン(第1段階=1つ・第2段階=2つ)
+      ctx.beginPath();ctx.moveTo(REACH,-tw/2-2);ctx.lineTo(REACH,tw/2+2);ctx.stroke();
+      ctx.strokeStyle=`rgba(${col},${Math.min(.9,f.rangeAlpha*5)})`;ctx.lineWidth=1.3;
+      for(let i=0;i<(stg>=2?2:1);i++){const x=end+6+i*5;ctx.beginPath();ctx.moveTo(x-3,-4);ctx.lineTo(x,0);ctx.lineTo(x-3,4);ctx.stroke();}
+    }
+    ctx.restore();
   }
   // 斬撃
   for(const t of trails){
@@ -1007,8 +1967,8 @@ function drawFx(left,top){
     ctx.beginPath();ctx.arc(t.cx-left,t.cy-top,CFG.trailOut,t.a1,t.a2,ccw);ctx.arc(t.cx-left,t.cy-top,CFG.trailIn,t.a2,t.a1,!ccw);ctx.closePath();ctx.fill();
   }
   // 溜めエフェクト
-  if(P.state==="charging"){
-    const a=P.sw,tx=player.x-left+Math.cos(a)*(CFG.handR+CFG.tipLen*.8),ty=player.y-5-top+Math.sin(a)*(CFG.handR+CFG.tipLen*.8);
+  if(P.state==="charging"&&!meleeIsKnuckle()){   // ナックルの溜めの光は拳自体の発光(drawFistAt)で表示する
+    const sp=meleeIsSpear(),a=P.sw,so=sp?spearOrigin(a):[player.x,player.y-5],td=sp?P.spD:(CFG.handR+CFG.tipLen*.8),hp=meleeIsHammer()?hmHeadPos():null,tx=hp?hp[0]-left:so[0]-left+Math.cos(a)*td,ty=hp?hp[1]-top:so[1]-top+Math.sin(a)*td;   // ハンマーは頭部に溜めの光   // 槍は引いた槍先の位置に溜めの光
     const r=6+Math.min(P.t,CFG.chargeS2)*7+Math.sin(performance.now()/60)*1.2;
     const g=ctx.createRadialGradient(tx,ty,1,tx,ty,r);const c=P.stage>1?"255,235,150":P.stage?"150,210,255":"255,255,255";
     g.addColorStop(0,`rgba(${c},${.25+.25*P.stage})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(tx-r,ty-r,r*2,r*2);
@@ -1071,16 +2031,18 @@ const ETYPE={
     w:PLAYER_W,sightMul:8,leashMul:5,atkStartMul:2.5,       // 視認=直径8倍 / 行動範囲=幅5倍 / 攻撃開始=直径2.5倍
     windup:0.6,recover:1.5,tackleTime:0.25,tackleDistMul:2,slide:14,   // タックル(予備動作0.6s・0.25sで直径2倍・回復1.5s)
     alert:0.45,mark:0.8,lookTime:1.0,spawnTime:0.5,deathTime:0.4,respawn:5,
+    coin:0,                                                  // 撃破時のコイン報酬(枚数)=廃止(収入はドロップ素材の売却)
     hitsEnemies:false,contactDamage:0,kbMul:1,               // 敵同士の攻撃判定なし・接触ダメージなし
     draw:(e,l,t)=>drawSlime(e,l,t)
   },
-  wolf:{   // v2.4.5 ウルフ(予備動作:突進2.0s・飛びかかり1.2s)(突進:体幅6倍以内→速度2倍・体幅4.5倍/疲労1.5s/スタン3s、飛びかかり:体幅2倍以内→1.2秒の予備動作・体幅1.5倍・後退・警戒)
+  wolf:{   // v2.4.5 ウルフ(予備動作:突進1.5s・飛びかかり1.2s)(突進:体幅6倍以内→速度2倍・体幅5倍/疲労1s/スタン4s、飛びかかり:体幅2倍以内→1.2秒の予備動作・体幅1.5倍・後退・警戒)
     name:"ウルフ",maxHp:40,atk:5,speedMul:0.8,wanderMul:1,
     w:PLAYER_W,sightMul:9,leashMul:8,atkStartMul:6,          // 視認=体幅9倍 / 行動範囲=体幅8倍 / 攻撃開始=体幅6倍
-    windup:2,recover:0,tackleTime:.25,tackleDistMul:0,slide:0,   // 予備動作2秒
-    charge:true,chargeSpeedMul:2,chargeDistMul:4.5,tiredTime:1.5,stunTime:3,   // 突進(速度=プレイヤー2倍・距離=体幅4.5倍)/疲労1.5s/スタン3s
+    windup:1.5,recover:0,tackleTime:.25,tackleDistMul:0,slide:0,   // 予備動作1.5秒
+    charge:true,chargeSpeedMul:2,chargeDistMul:5,tiredTime:1,stunTime:4,   // 突進(速度=プレイヤー2倍・距離=体幅5倍)/疲労1s/スタン4s
     alert:.45,mark:.8,lookTime:1.2,spawnTime:.5,deathTime:.5,respawn:5,
     hitsEnemies:false,contactDamage:0,kbMul:1,
+    coin:0,                                                 // 撃破時のコイン報酬(枚数)=廃止(収入はドロップ素材の売却)
     pkbMul:1.25,                                            // 突進を受けたプレイヤーのノックバック倍率(スライムの攻撃=1に対して1.25倍)
     leap:true,leapRangeMul:2,leapWindup:1.2,leapDistMul:1.5,leapTime:.45,leapRadMul:.5,leapAtk:8,   // 飛びかかり(距離=体幅2倍以内/予備動作1.2s/移動=体幅1.5倍/着地の攻撃円=半径体幅0.5倍/ダメージ8)
     leapRecover:1,retreatDistMul:2.5,retreatSpeedMul:1.2,guardTime:1,   // 着地後の回復1s→後退(体幅2.5倍・プレイヤー速度1.2倍)→警戒1s
@@ -1185,21 +2147,24 @@ function spawnEnemy(e){
   e.hitCount=0;e.flash=0;e.barT=0;e.mark=0;e.lastHit=0;sfx("spawn");
 }
 function killEnemy(e){
-  e.hp=0;e.alive=false;e.state="dying";e.t=0;e.kb=null;e.respT=e.T.respawn;e.burst=false;sfx("die");dropLoot(e);
+  e.hp=0;e.alive=false;e.state="dying";e.t=0;e.kb=null;e.respT=e.T.respawn;e.burst=false;sfx("die");dropLoot(e);addCoins(e.T.coin);   // v2.5.5b-a コインは撃破処理1回につき1度だけ直接加算(素材ドロップとは独立)
 }
 function hitEnemy(e,mult,cx,cy){
   if(!e.alive||e.spawnT>0)return;
-  const dmg=CFG.atk*mult;
-  e.lastHit=P.id;e.hp-=dmg;e.flash=.1;e.shake=.2;e.barT=3;sfx("hit");
+  const A=ARR_CTX,dmg=(A?A.atk:CFG.atk)*mult;   // v2.8.2 矢の命中中(ARR_CTX)は矢の攻撃力
+  if(!A)e.lastHit=P.id;e.hp-=dmg;e.flash=.1;e.shake=.2;e.barT=3;sfx("hit");
   burst(cx,cy,mult>1?10:6,e.T.hitCols||["#ffffff","#d6ffc0","#8fe07a"]);
   if(e.hp<=0){killEnemy(e);return;}
   if(e.state==="knock")return;   // ノックバック中の追加攻撃は時間延長なし
   if(e.state==="retreat")return;   // v2.4.3 後退中はダメージのみ(ノックバックしない)
+  if(A){if(e.T.kbMul>0){e.hitCount=0;e.kb={x:A.dx,y:A.dy,t:0,dist:A.kb*e.T.kbMul,dur:CFG.kb.dur};e.state="knock";e.t=0;}return;}   // v2.8.2 矢: 命中で確定ノックバック(方向=矢の飛行方向 / kbMul=0の敵は対象外=既存の制限どおり)
+  if(knChCur()===1){e.hitCount++;e.hitTimer=3;return;}   // v2.7.4 ナックル溜め攻撃の1発目はノックバックなし(命中回数だけ数える)
+  const chg=(P.state==="spin"||!!P.dash||knChCur()===2||(P.state==="swing"&&!!P.hm&&P.hm.stage>=1))&&e.T.kbMul>0;   // 剣の回転斬り・槍の突進・ハンマーの溜め攻撃・ナックル溜め攻撃の2発目(チャージ攻撃)は命中で確定ノックバック(kbMul=0の敵は対象外)
   e.hitCount++;e.hitTimer=3;
-  if(e.hitCount>=3){
+  if(chg||e.hitCount>=3){
     e.hitCount=0;
     let kx=e.x-player.x,ky=e.y-player.y,l=Math.hypot(kx,ky);if(l<.01){kx=Math.cos(P.aim);ky=Math.sin(P.aim);l=1;}
-    e.kb={x:kx/l,y:ky/l,t:0,dist:CFG.kb.dist*e.T.kbMul,dur:CFG.kb.dur};e.state="knock";e.t=0;
+    e.kb={x:kx/l,y:ky/l,t:0,dist:atkKbDist()*e.T.kbMul,dur:CFG.kb.dur};e.state="knock";e.t=0;
   }
 }
 function enemyUpdate(e,dt){
@@ -1592,10 +2557,35 @@ function drawOverlay(){
   if(a<=0)return;ctx.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`;ctx.fillRect(0,0,vw,vh);
 }
 
+// v2.5.5c-c ステージ名の表示更新(STAGE.name が変わったときだけ書き換える)
+const stageEl=document.getElementById("stagename");let stageShown=stageEl.textContent;
+function stageUI(){if(STAGE.name!==stageShown){stageShown=STAGE.name;stageEl.textContent=STAGE.name;}}
+// v2.5.5c-c 入手通知を画面右上へ(描画関数 drawNotice は変更せず、描画位置だけ移動・必要なら縮小)。HP欄・左側HUDと重ならないようにする
+function drawNoticeRight(){
+  if(!NOTICE.cur)return;
+  ctx.save();ctx.font="bold 13px system-ui,sans-serif";
+  const w=Math.min(vw-16,ctx.measureText(NOTICE.cur).width+24);ctx.restore();   // drawNotice内と同じ幅の計算
+  const R=id=>{const e=document.getElementById(id);return e?e.getBoundingClientRect():null;};
+  const hp=R("hpbox"),coin=R("coinbox"),bag=R("invbtn");
+  const fit=lx=>Math.max(0,vw-8-(lx+8));
+  let s=1,yTop=12;
+  const topAv=hp?fit(hp.right):vw-16;
+  if(w<=topAv)s=1;
+  else if(w*.8<=topAv)s=topAv/w;   // 少し縮めて右上に収める
+  else{   // 狭い画面: HP欄の下(左側HUDの幅が狭い位置)の右端へ
+    const lowL=Math.max(coin?coin.right:0,bag?bag.right:0),lowAv=fit(lowL);
+    s=Math.max(.6,Math.min(1,lowAv/w));yTop=(hp?hp.bottom:44)+10;
+  }
+  s=Math.min(1,s);
+  ctx.save();
+  ctx.translate(vw-8-s*(vw/2+w/2),yTop-6*s);ctx.scale(s,s);
+  drawNotice();
+  ctx.restore();
+}
 let last=performance.now(), fps=60, fpsTimer=0, frameCount=0;
 function frame(now){
   const dt=Math.min((now-last)/1000,.033);last=now;
-  const paused=INV.open;   // インベントリ中はゲーム内時間を止める(敵・タイマー・演出の更新を行わない)
+  const paused=INV.open||SHOP.open;   // インベントリ中・ショップ中はゲーム内時間を止める(敵・タイマー・演出の更新を行わない)
   let dx=0,dy=0;
   if(keys.has("a")||keys.has("arrowleft"))dx--;
   if(keys.has("d")||keys.has("arrowright"))dx++;
@@ -1606,6 +2596,8 @@ function frame(now){
     [dx,dy]=v16Update(dt,dx,dy);
     gameUpdate(dt,dx,dy);
     itemsTick(dt);
+    if(CHEST.msgT>0)CHEST.msgT=Math.max(0,CHEST.msgT-dt);
+    noticeTick(dt);   // 入手通知の時間更新(インベントリ中は停止)
   }
   // Smooth follow, then clamp camera to world boundaries.
   const targetX=Math.max(vw/2,Math.min(WORLD.w-vw/2,player.x));
@@ -1618,6 +2610,7 @@ function frame(now){
   const visible=obstacles.filter(o=>o.x>left-90&&o.x<left+vw+90&&o.y>top-110&&o.y<top+vh+110);
   for(const d of dummies) if((d.alive||d.dieT<.5)&&d.x>left-90&&d.x<left+vw+90&&d.y>top-110&&d.y<top+vh+110) visible.push({type:"dummy",ref:d,depth:d.y,x:d.x,y:d.y});
   for(const e of enemies) if(e.state!=="dead"&&e.x>left-90&&e.x<left+vw+90&&e.y>top-110&&e.y<top+vh+110) visible.push({type:"enemy",ref:e,depth:e.y,x:e.x,y:e.y});
+  if(CHEST.x>left-90&&CHEST.x<left+vw+90&&CHEST.y>top-110&&CHEST.y<top+vh+110)visible.push({type:"chest",depth:CHEST.y+6,x:CHEST.x,y:CHEST.y});
   visible.sort((a,b)=>a.depth-b.depth);
   for(const o of visible) if(o.type!=="flower"&&o.depth<player.y)drawObstacle(o,left,top);
   drawPlayerFx(left,top);
@@ -1627,6 +2620,9 @@ function frame(now){
   // Subtle map edge boundary, always outside the playable grass area.
   ctx.strokeStyle="#e3d59a";ctx.lineWidth=7;ctx.strokeRect(-left,-top,WORLD.w,WORLD.h);
   drawOverlay();
+  drawNoticeRight();
+  stageUI();
+  chestGuideUpdate();
   frameCount++;fpsTimer+=dt;
   if(fpsTimer>.5){fps= Math.round(frameCount/fpsTimer);frameCount=0;fpsTimer=0;coordEl.textContent=`位置: ${Math.round(player.x)}, ${Math.round(player.y)}　/　${fps} FPS`;}
   requestAnimationFrame(frame);
@@ -1651,7 +2647,7 @@ const IRON_DESC={
   iron_longsword:"丈夫な鉄で作られており、長く重い刀身を活かした力強い攻撃を得意とする。"
 };
 // v2.5.5a ボロボロの剣の説明文(インベントリ下部の説明欄のみ。取得・装備変更の通知には使わない)
-const RAGGED_DESC={ragged_sword:"先代勇者が使っていた……と噂されている剣。その真相を知る者は誰もいない。"};
+const RAGGED_DESC={ragged_sword:"先代勇者が使っていた……と噂されている剣。その真相を知る者は誰もいない。",ragged_bow:"先代勇者が使っていた……と噂されている弓。その真相を知る者は誰もいない。"};   // v2.8.0 ボロボロの弓=ボロボロの剣の説明文の「剣」を「弓」に変更
 function itemDesc(d){return IRON_DESC[d.id]||RAGGED_DESC[d.id]||d.desc;}
 function iconCv(id){
   if(iconCache[id])return iconCache[id];
@@ -1679,31 +2675,88 @@ const iconUrl=id=>iconUrlCache[id]||(iconUrlCache[id]=iconCv(id).toDataURL());
 const sortKey=d=>CAT_ORD[d.cat==="potion"?"potion_"+d.sub:d.cat]*1000+d.ord;
 // ---- インベントリデータ(36枠・各枠 {id,n}) ----
 const INV={open:false,slots:new Array(INV_SIZE).fill(null),sel:null,eqSel:null,pauseAt:0};
-function addItem(id,n){   // 入りきらなかった個数を返す
+function addItem(id,n,uid){   // 入りきらなかった個数を返す。武器は常に1個ずつ別枠の個体(uid=個体ID。未指定なら新規個体を生成)
+  if(ITEMS[id].cat==="weapon"){
+    for(;n>0;n--){const j=INV.slots.findIndex(s=>!s);if(j<0)break;const u=uid||(weaponInstForItem(id)||{}).uid;INV.slots[j]={id,n:1,uid:u};uid=null;}
+    return n;
+  }
   const m=ITEMS[id].max;
   for(const s of INV.slots){if(n<=0)break;if(s&&s.id===id&&s.n<m){const a=Math.min(n,m-s.n);s.n+=a;n-=a;}}
   for(let i=0;i<INV_SIZE&&n>0;i++)if(!INV.slots[i]){const a=Math.min(n,m);INV.slots[i]={id,n:a};n-=a;}
   return n;
 }
 function sortInv(){
-  const tot={};for(const s of INV.slots)if(s)tot[s.id]=(tot[s.id]||0)+s.n;
-  const out=[];
+  const tot={},wps=[];for(const s of INV.slots)if(s){if(s.uid)wps.push(s);else tot[s.id]=(tot[s.id]||0)+s.n;}   // 武器個体は統合せず1個ずつ保持
+  wps.sort((a,b)=>sortKey(ITEMS[a.id])-sortKey(ITEMS[b.id]));
+  const out=wps.slice();
   for(const id of Object.keys(tot).sort((a,b)=>sortKey(ITEMS[a])-sortKey(ITEMS[b]))){let n=tot[id];while(n>0){const a=Math.min(n,ITEMS[id].max);out.push({id,n:a});n-=a;}}
   INV.slots.fill(null);out.forEach((s,i)=>INV.slots[i]=s);INV.sel=null;
 }
 // ---- 地面アイテム ----
 const GI=[],DROP_HOLD=5;   // v2.3.1 プレイヤーが落とした直後の取得不可時間(ゲーム内秒)
-function dropGround(id,n,x,y){
+function dropGround(id,n,x,y,uid){
+  if(uid){GI.push({id,n:1,x,y,age:0,ph:Math.random()*6,uid});return;}   // 武器個体はまとめない
   const m=ITEMS[id].max;
-  for(const g of GI){if(n<=0)break;if(g.id===id&&!(g.hold>0)&&g.n<m&&Math.hypot(g.x-x,g.y-y)<30){const a=Math.min(n,m-g.n);g.n+=a;n-=a;g.age=0;}}   // 近くの同種はまとめる
+  for(const g of GI){if(n<=0)break;if(!g.uid&&g.id===id&&!(g.hold>0)&&g.n<m&&Math.hypot(g.x-x,g.y-y)<30){const a=Math.min(n,m-g.n);g.n+=a;n-=a;g.age=0;}}   // 近くの同種はまとめる
   while(n>0){const a=Math.min(n,m);GI.push({id,n:a,x,y,age:0,ph:Math.random()*6});n-=a;}
 }
-function dropFromPlayer(id,n){   // v2.3.1 インベントリから落とす:近くの地面に出現し、DROP_HOLD秒は拾えない
+function dropFromPlayer(id,n,uid){   // v2.3.1 インベントリから落とす:近くの地面に出現し、DROP_HOLD秒は拾えない
   if(n<=0)return;
   let fx=player.faceX,fy=player.faceY;const fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;
   const a=Math.random()*TAU,r=Math.random()*6;
   const x=Math.max(8,Math.min(WORLD.w-8,player.x+fx*26+Math.cos(a)*r)),y=Math.max(8,Math.min(WORLD.h-8,player.y+fy*26+Math.sin(a)*r));
-  GI.push({id,n,x,y,age:0,ph:Math.random()*6,hold:DROP_HOLD});
+  GI.push({id,n,x,y,age:0,ph:Math.random()*6,hold:DROP_HOLD,uid});
+}
+// ---- v2.5.5b-a コイン(インベントリのアイテムとは別の通貨。整数。収納/装備/破棄/ドロップ不可) ----
+// v2.5.5b-b コイン所持数のみ localStorage に保存(獲得・消費など所持数の変更は setCoins 経由で自動保存)
+const COIN_KEY="ai-rpg:coins";
+function loadCoins(){   // 保存なし・不正値・localStorage利用不可はすべて0枚で開始
+  try{
+    const v=localStorage.getItem(COIN_KEY);if(v===null||!/^\d+$/.test(v))return 0;
+    const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:0;
+  }catch(e){return 0;}
+}
+function saveCoins(){try{localStorage.setItem(COIN_KEY,String(COINS));}catch(e){}}   // 失敗してもプレイは継続
+let COINS=loadCoins();
+function coinUI(){const el=$id("cointxt");if(el)el.textContent="コイン "+COINS;}
+function setCoins(n){n=Math.floor(+n||0);COINS=n>0?n:0;coinUI();saveCoins();}   // 所持数の変更はここを通して保存
+function addCoins(n){n=Math.floor(+n||0);if(n<=0)return;setCoins(COINS+n);}
+coinUI();   // 読み込んだ所持数をHUDへ反映
+// ---- v2.5.5c-b 宝箱の報酬(武器1個のみ。コイン・その他アイテムは出さない) ----
+let CHEST_LAST=null;
+function giveChestWeapon(){   // 戻り値: true=入手 / "full"=バッグ満杯(抽選も個体生成もしない) / "none"=抽選対象なし
+  if(!INV.slots.some(s=>!s))return "full";
+  const inst=rollWeaponInstance();if(!inst)return "none";   // 13_equipment.jsの既存抽選・個体生成(毎回新しい個体ID)
+  const before=new Set(INV.slots.filter(s=>s&&s.uid).map(s=>s.uid));
+  if(!giveWeaponInstance(inst))return "full";                 // 既存の個体追加(別枠・統合なし)
+  const got=INV.slots.find(s=>s&&s.uid&&!before.has(s.uid));
+  CHEST_LAST=got?{id:got.id,uid:got.uid}:null;                // 通知用に入手個体だけ控える(個体情報は変更しない)
+  return true;
+}
+// ---- v2.5.5c-c 入手通知(素材・通常アイテム・武器で共通。画面上部に1件ずつ順番に表示) ----
+const NOTICE={q:[],cur:null,t:0},NOTICE_SEC=2,NOTICE_FADE=.25,NOTICE_MAX=30;
+function pushNotice(text){if(NOTICE.q.length<NOTICE_MAX)NOTICE.q.push(text);}
+function noticeGot(id,n,uid){   // 実際にインベントリへ入った分だけを通知(武器個体は個体名+「！」、それ以外は名前×個数)
+  if(n<=0)return;
+  if(uid)pushNotice(wiName(id,uid)+"を手に入れた！");
+  else pushNotice(ITEMS[id].name+"×"+n+"を手に入れた");
+}
+function noticeTick(dt){
+  if(!NOTICE.cur){if(!NOTICE.q.length)return;NOTICE.cur=NOTICE.q.shift();NOTICE.t=0;}
+  NOTICE.t+=dt;
+  const dur=NOTICE.q.length>=4?NOTICE_SEC*.6:NOTICE_SEC;   // 溜まったときは少し早送り(順番は維持)
+  if(NOTICE.t>=dur)NOTICE.cur=null;
+}
+function drawNotice(){
+  if(!NOTICE.cur)return;
+  const dur=NOTICE.q.length>=4?NOTICE_SEC*.6:NOTICE_SEC;
+  const a=Math.max(0,Math.min(1,NOTICE.t/NOTICE_FADE,(dur-NOTICE.t)/NOTICE_FADE));
+  ctx.save();ctx.globalAlpha=a;
+  ctx.font="bold 13px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  const w=Math.min(vw-16,ctx.measureText(NOTICE.cur).width+24),h=24,x=vw/2-w/2,y=6;
+  ctx.fillStyle="#000b";ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,8):ctx.rect(x,y,w,h);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(NOTICE.cur,vw/2,y+h/2+1,w-12);
+  ctx.restore();
 }
 function dropLoot(e){
   for(const d of (DROPS[e.type]||[]))if(Math.random()<d.p){const a=Math.random()*TAU,r=Math.random()*12;dropGround(d.id,d.n,e.x+Math.cos(a)*r,e.y+Math.sin(a)*r);}
@@ -1713,15 +2766,17 @@ function itemsTick(dt){   // ゲーム進行中のみ呼ばれる(インベン�
   for(let i=GI.length-1;i>=0;i--){GI[i].age+=dt;if(GI[i].hold>0)GI[i].hold-=dt;if(GI[i].age>=GROUND_LIFE)GI.splice(i,1);}
   for(let i=0;i<GI.length;i++)for(let j=GI.length-1;j>i;j--){
     const a=GI[i],b=GI[j],m=ITEMS[a.id].max;
-    if(a.id===b.id&&!(a.hold>0)&&!(b.hold>0)&&a.n<m&&Math.hypot(a.x-b.x,a.y-b.y)<30){const mv=Math.min(b.n,m-a.n);a.n+=mv;b.n-=mv;a.age=Math.min(a.age,b.age);if(b.n<=0)GI.splice(j,1);}
+    if(a.id===b.id&&!a.uid&&!b.uid&&!(a.hold>0)&&!(b.hold>0)&&a.n<m&&Math.hypot(a.x-b.x,a.y-b.y)<30){const mv=Math.min(b.n,m-a.n);a.n+=mv;b.n-=mv;a.age=Math.min(a.age,b.age);if(b.n<=0)GI.splice(j,1);}
   }
   if(isDead())return;
-  let got=false;
+  let got=false;const gotN={},gotW=[];   // 同フレームの取得は種類ごとに合算して通知
   for(let i=GI.length-1;i>=0;i--){
     const g=GI[i];if(g.hold>0||Math.hypot(g.x-player.x,g.y-player.y)>PICKUP_R)continue;
-    const before=g.n;
-    g.n=addItem(g.id,g.n);if(g.n<before)got=true;if(g.n<=0)GI.splice(i,1);   // 満杯なら残りは地面に残す
+    const before=g.n,gid=g.id,guid=g.uid;
+    g.n=addItem(g.id,g.n,g.uid);if(g.n<before){got=true;if(guid)gotW.push([gid,guid]);else gotN[gid]=(gotN[gid]||0)+before-g.n;}if(g.n<=0)GI.splice(i,1);   // 満杯なら残りは地面に残す
   }
+  for(const id in gotN)noticeGot(id,gotN[id]);
+  for(const [id,uid] of gotW)noticeGot(id,1,uid);
   if(got)sfx("pickup");   // 同フレームの複数取得でも1回だけ鳴らす(満杯で拾えない時は鳴らさない)
 }
 function drawGroundItems(left,top){
@@ -1748,16 +2803,16 @@ function refreshInv(){
   if(INV.sel!==null&&!INV.slots[INV.sel])INV.sel=null;
   if(INV.eqSel&&!eqHas(INV.eqSel))INV.eqSel=null;
   slotEls.forEach((el,i)=>{
-    const it=INV.slots[i],v=it?it.id+"/"+it.n:"";
+    const it=INV.slots[i],v=it?it.id+"/"+it.n+(it.uid?"/"+it.uid:""):"";
     if(el.dataset.v!==v){el.dataset.v=v;el.innerHTML=it?`<img src="${iconUrl(it.id)}" alt="">${it.n>1?`<span class="n">${it.n}</span>`:""}`:"";}
     el.classList.toggle("sel",INV.sel===i);
   });
   refreshEq();
   const it=INV.sel!==null?INV.slots[INV.sel]:null,d=it?ITEMS[it.id]:null;
-  const eid=INV.eqSel?eqItemId(INV.eqSel):null,ed=eid?ITEMS[eid]:null,pk=isPk(INV.eqSel);
-  const reg=d&&d.cat==="potion"?QS.map((q,k)=>q===it.id?`枠${k+1}`:null).filter(Boolean):[];
-  $id("invname").innerHTML=ed?`${ed.name}　（${pk?"設定中":"装備中"}）`:d?`${d.name}　×${it.n}`:"&nbsp;";
-  $id("invdesc").textContent=ed?itemDesc(ed)+(pk?"　「解除」で設定を外せる":"　「外す」またはバッグの空き枠タップで外せる"):d?itemDesc(d)+(reg.length?`（${reg.join("・")}に登録中）`:""):"";
+  const eid=INV.eqSel?eqItemId(INV.eqSel):null,ed=eid?ITEMS[eid]:null,pk=isPk(INV.eqSel),euid=INV.eqSel?eqUidOf(INV.eqSel):null;
+  const reg=[];   // v2.5.5f ポーション枠はバッグとは別の所持分のため「登録中」表示は出さない
+  $id("invname").innerHTML=ed?`${wiName(eid,euid)}${pk?`　×${QN[+INV.eqSel[1]]}`:""}　（${pk?"設定中":"装備中"}）`:d?`${wiName(it.id,it.uid)}　×${it.n}`:"&nbsp;";
+  $id("invdesc").textContent=ed?wiDesc(eid,euid)+(pk?"　「解除」で設定を外せる":"　「外す」またはバッグの空き枠タップで外せる"):d?wiDesc(it.id,it.uid)+(reg.length?`（${reg.join("・")}に登録中）`:""):"";
   $id("bDrop1").disabled=$id("bTrash").disabled=!d;
   const bu=$id("bUneq");bu.style.display=INV.eqSel?"block":"none";bu.textContent=pk?"解除":"外す";
 }
@@ -1765,7 +2820,7 @@ function invMove(i,j){   // 空き→移動 / 同種→スタック(上限64) / 
   const A=INV.slots[i],B=INV.slots[j];if(!A||i===j)return;
   sfx("move");
   if(!B){INV.slots[j]=A;INV.slots[i]=null;}
-  else if(B.id===A.id&&B.n<ITEMS[A.id].max){const mv=Math.min(A.n,ITEMS[A.id].max-B.n);B.n+=mv;A.n-=mv;if(A.n<=0)INV.slots[i]=null;}
+  else if(B.id===A.id&&!A.uid&&!B.uid&&B.n<ITEMS[A.id].max){const mv=Math.min(A.n,ITEMS[A.id].max-B.n);B.n+=mv;A.n-=mv;if(A.n<=0)INV.slots[i]=null;}
   else{INV.slots[j]=A;INV.slots[i]=B;}
 }
 function tapSlot(i){
@@ -1820,7 +2875,7 @@ const toggleInv=()=>INV.open?closeInv():openInv();
     if(g.drag){
       const to=document.elementFromPoint(e.clientX,e.clientY),j=idxOf(to),t=overTrash(e.clientX,e.clientY),ek=eqKeyOf(to);
       endG();
-      if(t){const it=INV.slots[g.i];if(it)dropFromPlayer(it.id,it.n);INV.slots[g.i]=null;sfx("drop");}else if(ek)placeInSlot(g.i,ek);else if(j!==null)invMove(g.i,j);
+      if(t){const it=INV.slots[g.i];if(it)dropFromPlayer(it.id,it.n,it.uid);INV.slots[g.i]=null;sfx("drop");}else if(ek)placeInSlot(g.i,ek);else if(j!==null)invMove(g.i,j);
       refreshInv();
     }else{endG();if(!g.moved)tapSlot(g.i);}
   });
@@ -1831,9 +2886,9 @@ $id("invx").addEventListener("click",closeInv);
 $id("bSort").addEventListener("click",()=>{sortInv();sfx("move");refreshInv();});
 $id("bDrop1").addEventListener("click",()=>{
   const it=INV.sel!==null?INV.slots[INV.sel]:null;if(!it)return;
-  dropFromPlayer(it.id,1);it.n--;if(it.n<=0){INV.slots[INV.sel]=null;INV.sel=null;}sfx("drop");refreshInv();
+  dropFromPlayer(it.id,1,it.uid);it.n--;if(it.n<=0){INV.slots[INV.sel]=null;INV.sel=null;}sfx("drop");refreshInv();
 });
-$id("bTrash").addEventListener("click",()=>{if(INV.sel!==null&&INV.slots[INV.sel]){const it=INV.slots[INV.sel];dropFromPlayer(it.id,it.n);INV.slots[INV.sel]=null;INV.sel=null;sfx("drop");refreshInv();}});
+$id("bTrash").addEventListener("click",()=>{if(INV.sel!==null&&INV.slots[INV.sel]){const it=INV.slots[INV.sel];dropFromPlayer(it.id,it.n,it.uid);INV.slots[INV.sel]=null;INV.sel=null;sfx("drop");refreshInv();}});
 {const b=$id("invbtn");lockTouch(b);b.addEventListener("pointerdown",e=>{e.preventDefault();unlockAudio();toggleInv();});}
 // キー操作(Iで開閉・Escで閉じる)。開いている間はゲーム側のキー処理へ渡さない
 addEventListener("keydown",e=>{
@@ -1854,18 +2909,195 @@ ITEMS.stone_longsword={id:"stone_longsword",name:"石のロングソード",cat:
 ITEMS.iron_dagger={id:"iron_dagger",name:"鉄のダガー",cat:"weapon",ord:6,max:1,equip:"melee",desc:"鍛えた鉄を刃に加工しており、軽量で扱いやすく、素早い斬撃を繰り出せる。"};   // v2.5.4a
 ITEMS.iron_sword={id:"iron_sword",name:"鉄のソード",cat:"weapon",ord:7,max:1,equip:"melee",desc:"鍛えた鉄を刃に加工しており、攻撃速度と威力のバランスに優れている。"};   // v2.5.4a
 ITEMS.iron_longsword={id:"iron_longsword",name:"鉄のロングソード",cat:"weapon",ord:8,max:1,equip:"melee",desc:"鍛えた鉄を刃に加工しており、長く重い刀身を活かした力強い攻撃を得意とする。"};   // v2.5.4a
+ITEMS.light_spear={id:"light_spear",name:"木のライトスピア",cat:"weapon",ord:10,max:1,equip:"melee",desc:"一般的な木材で作られており、軽量で振り回しやすく、素早い突きを繰り出せる。"};   // v2.5.6 木の槍
+ITEMS.spear={id:"spear",name:"木のスピア",cat:"weapon",ord:11,max:1,equip:"melee",desc:"一般的な木材で作られており、リーチと攻撃速度のバランスに優れている。"};
+ITEMS.great_spear={id:"great_spear",name:"木のグレートスピア",cat:"weapon",ord:12,max:1,equip:"melee",desc:"一般的な木材で作られており、長く重い穂先を活かした強力な突きを得意とする。"};
+ITEMS.stone_light_spear={id:"stone_light_spear",name:"石のライトスピア",cat:"weapon",ord:13,max:1,equip:"melee",desc:"硬い石を穂先に取り付けており、軽量で振り回しやすく、素早い突きを繰り出せる。"};
+ITEMS.stone_spear={id:"stone_spear",name:"石のスピア",cat:"weapon",ord:14,max:1,equip:"melee",desc:"硬い石を穂先に取り付けており、リーチと攻撃速度のバランスに優れている。"};
+ITEMS.stone_great_spear={id:"stone_great_spear",name:"石のグレートスピア",cat:"weapon",ord:15,max:1,equip:"melee",desc:"硬い石を穂先に取り付けており、長く重い穂先を活かした強力な突きを得意とする。"};
+ITEMS.iron_light_spear={id:"iron_light_spear",name:"鉄のライトスピア",cat:"weapon",ord:16,max:1,equip:"melee",desc:"丈夫な鉄を穂先に使用しており、軽量で振り回しやすく、素早い突きを繰り出せる。"};
+ITEMS.iron_spear={id:"iron_spear",name:"鉄のスピア",cat:"weapon",ord:17,max:1,equip:"melee",desc:"丈夫な鉄を穂先に使用しており、リーチと攻撃速度のバランスに優れている。"};
+ITEMS.iron_great_spear={id:"iron_great_spear",name:"鉄のグレートスピア",cat:"weapon",ord:18,max:1,equip:"melee",desc:"丈夫な鉄を穂先に使用しており、長く重い穂先を活かした強力な突きを得意とする。"};
+// v2.6.2 木のハンマー3種 / v2.6.3 攻撃性能(円形範囲攻撃)を実装したため近接枠に装備可能
+ITEMS.wooden_light_hammer={id:"wooden_light_hammer",name:"木のライトハンマー",cat:"weapon",ord:30,max:1,equip:"melee",desc:"一般的な木材で作られており、軽量で扱いやすく、素早く振り下ろせる。"};
+ITEMS.wooden_hammer={id:"wooden_hammer",name:"木のハンマー",cat:"weapon",ord:31,max:1,equip:"melee",desc:"一般的な木材で作られており、振りやすさと打撃の威力のバランスに優れている。"};
+ITEMS.wooden_heavy_hammer={id:"wooden_heavy_hammer",name:"木のヘビーハンマー",cat:"weapon",ord:32,max:1,equip:"melee",desc:"一般的な木材で作られており、大きな頭部と重量を活かした強烈な一撃を繰り出す。"};
+// v2.6.5 石のハンマー3種(性能は木のハンマーを引き継ぎ、攻撃力のみ+5)
+ITEMS.stone_light_hammer={id:"stone_light_hammer",name:"石のライトハンマー",cat:"weapon",ord:33,max:1,equip:"melee",desc:"硬い石を打撃部分に使用しており、軽量で扱いやすく、素早く振り下ろせる。"};
+ITEMS.stone_hammer={id:"stone_hammer",name:"石のハンマー",cat:"weapon",ord:34,max:1,equip:"melee",desc:"硬い石を打撃部分に使用しており、振りやすさと打撃の威力のバランスに優れている。"};
+ITEMS.stone_heavy_hammer={id:"stone_heavy_hammer",name:"石のヘビーハンマー",cat:"weapon",ord:35,max:1,equip:"melee",desc:"硬い石を打撃部分に使用しており、大きな頭部と重量を活かした強烈な一撃を繰り出す。"};
+// v2.6.6 鉄のハンマー3種(性能は石のハンマーを引き継ぎ、攻撃力のみ+5)
+ITEMS.iron_light_hammer={id:"iron_light_hammer",name:"鉄のライトハンマー",cat:"weapon",ord:36,max:1,equip:"melee",desc:"丈夫な鉄で作られており、軽量で扱いやすく、素早く振り下ろせる。"};
+ITEMS.iron_hammer={id:"iron_hammer",name:"鉄のハンマー",cat:"weapon",ord:37,max:1,equip:"melee",desc:"丈夫な鉄で作られており、振りやすさと打撃の威力のバランスに優れている。"};
+ITEMS.iron_heavy_hammer={id:"iron_heavy_hammer",name:"鉄のヘビーハンマー",cat:"weapon",ord:38,max:1,equip:"melee",desc:"丈夫な鉄で作られており、大きな頭部と重量を活かした強烈な一撃を繰り出す。"};
+// v2.7.1 ナックル9種(性能=KNUCKLE_STATS)。v2.7.3 通常攻撃を実装したため equip:"melee" で装備可能(溜め攻撃はPart 3)
+ITEMS.leather_knuckle={id:"leather_knuckle",name:"革のナックル",cat:"weapon",ord:40,max:1,equip:"melee",desc:"丈夫な革で作られており、軽量で拳に馴染み、素早い連続攻撃を得意とする。"};
+ITEMS.leather_fist_guard={id:"leather_fist_guard",name:"革のフィストガード",cat:"weapon",ord:41,max:1,equip:"melee",desc:"丈夫な革で作られており、攻撃速度と打撃の威力のバランスに優れている。"};
+ITEMS.leather_heavy_knuckle={id:"leather_heavy_knuckle",name:"革のヘビーナックル",cat:"weapon",ord:42,max:1,equip:"melee",desc:"丈夫な革を厚く重ねて作られており、重みを活かした力強い打撃を繰り出す。"};
+ITEMS.stone_knuckle={id:"stone_knuckle",name:"石のナックル",cat:"weapon",ord:43,max:1,equip:"melee",desc:"硬い石を拳部分に取り付けており、軽量ながら通常のナックルより強い打撃を与えられる。"};
+ITEMS.stone_fist_guard={id:"stone_fist_guard",name:"石のフィストガード",cat:"weapon",ord:44,max:1,equip:"melee",desc:"硬い石を拳部分に取り付けており、攻撃速度と打撃の威力のバランスに優れている。"};
+ITEMS.stone_heavy_knuckle={id:"stone_heavy_knuckle",name:"石のヘビーナックル",cat:"weapon",ord:45,max:1,equip:"melee",desc:"硬い石を拳部分に取り付けており、重量を活かした強烈な打撃を繰り出す。"};
+ITEMS.iron_knuckle={id:"iron_knuckle",name:"鉄のナックル",cat:"weapon",ord:46,max:1,equip:"melee",desc:"丈夫な鉄で作られており、軽量で扱いやすく、素早い連続攻撃を得意とする。"};
+ITEMS.iron_fist_guard={id:"iron_fist_guard",name:"鉄のフィストガード",cat:"weapon",ord:47,max:1,equip:"melee",desc:"丈夫な鉄で作られており、攻撃速度と打撃の威力のバランスに優れている。"};
+ITEMS.iron_heavy_knuckle={id:"iron_heavy_knuckle",name:"鉄のヘビーナックル",cat:"weapon",ord:48,max:1,equip:"melee",desc:"丈夫な鉄で作られており、重量を活かした強烈な打撃を繰り出す。"};
 ITEMS.ragged_sword={id:"ragged_sword",name:"ボロボロの剣",cat:"weapon",ord:9,max:1,equip:"melee",desc:""};   // v2.5.5a チュートリアル専用武器(説明文は12_items_inventory.jsのitemDescで説明欄にのみ表示)
-const EQ={melee:"wooden_sword",ranged:null,head:null,body:null,feet:null};   // 初期装備は木のソードのみ
+// v2.8.0 弓9種(性能=BOW_STATS。攻撃処理は後続Partのため、装備枠(遠距離)に入れられるだけで攻撃はできない)
+ITEMS.wooden_short_bow={id:"wooden_short_bow",name:"木のショートボウ",cat:"weapon",ord:50,max:1,equip:"ranged",desc:"一般的な木材で作られており、軽量で扱いやすく、素早く矢を放つことができる。"};
+ITEMS.wooden_bow={id:"wooden_bow",name:"木のボウ",cat:"weapon",ord:51,max:1,equip:"ranged",desc:"一般的な木材で作られており、威力と扱いやすさのバランスに優れている。"};
+ITEMS.wooden_long_bow={id:"wooden_long_bow",name:"木のロングボウ",cat:"weapon",ord:52,max:1,equip:"ranged",desc:"一般的な木材で作られており、長い弓身を活かした強力な射撃を得意とする。"};
+ITEMS.ancient_short_bow={id:"ancient_short_bow",name:"古木のショートボウ",cat:"weapon",ord:53,max:1,equip:"ranged",desc:"長い年月を経て自然の力を宿した木材で作られており、軽量で素早く矢を放つことができる。"};
+ITEMS.ancient_bow={id:"ancient_bow",name:"古木のボウ",cat:"weapon",ord:54,max:1,equip:"ranged",desc:"長い年月を経て自然の力を宿した木材で作られており、威力と扱いやすさのバランスに優れている。"};
+ITEMS.ancient_long_bow={id:"ancient_long_bow",name:"古木のロングボウ",cat:"weapon",ord:55,max:1,equip:"ranged",desc:"長い年月を経て自然の力を宿した木材で作られており、長い弓身を活かした強力な射撃を得意とする。"};
+ITEMS.black_short_bow={id:"black_short_bow",name:"黒木のショートボウ",cat:"weapon",ord:56,max:1,equip:"ranged",desc:"希少で硬質な黒木で作られており、軽量で扱いやすく、素早く矢を放つことができる。"};
+ITEMS.black_bow={id:"black_bow",name:"黒木のボウ",cat:"weapon",ord:57,max:1,equip:"ranged",desc:"希少で硬質な黒木で作られており、威力と扱いやすさのバランスに優れている。"};
+ITEMS.black_long_bow={id:"black_long_bow",name:"黒木のロングボウ",cat:"weapon",ord:58,max:1,equip:"ranged",desc:"希少で硬質な黒木で作られており、長い弓身を活かした強力な射撃を得意とする。"};
+ITEMS.ragged_bow={id:"ragged_bow",name:"ボロボロの弓",cat:"weapon",ord:59,max:1,equip:"ranged",desc:""};   // v2.8.0 チュートリアル入手の弓(終了後も残る・売却不可・宝箱抽選対象外。説明文は12_items_inventory.jsのitemDesc)
+
+// ================= v2.5.5c-a 武器個体管理・抽選基盤 =================
+// 【基本武器データ】WEAPON_BASES … 武器種ごとの共通情報(個体ではない)
+// 【武器個体データ】WEAPON_INST  … 入手した武器1個ごとの独立データ {uid, base, material, weight, abilities[]}
+// 新しい武器種は WEAPON_BASES に1件登録するだけで、個体管理・抽選を共通で使える。
+// ただし攻撃処理・性能・見た目は武器種ごとに別途実装が必要(登録しただけでは装備・攻撃はできない)。
+const WEAPON_MATERIALS={wood:"木",stone:"石",iron:"鉄",leather:"革",ancient_wood:"古木",black_wood:"黒木",hard_wood:"硬木"};
+const WEAPON_WEIGHTS={light:"軽量",normal:"標準",heavy:"重量"};
+// 特殊能力の定義(効果処理は含まない。種類の追加はここへ1行足す)。groups=使える武器グループ(基本武器データのabilityGroup)
+const WEAPON_ABILITIES={
+  flame:{name:"炎上",groups:["melee"]},
+  freeze:{name:"凍結",groups:["melee"]},
+  thunder:{name:"雷撃",groups:["melee"]},
+  knockback:{name:"ノックバック",groups:["melee"]},
+  vampire:{name:"吸血",groups:["melee"]},
+  wave:{name:"波動",groups:["melee"]}
+};
+const _SWORD_REF={   // 剣の「素材×重量」→既存の武器ID(性能=WEAPON_STATS・見た目=SWORD_LOOK・音の参照先。数値は既存のまま)
+  wood:{light:"wooden_dagger",normal:"wooden_sword",heavy:"wooden_longsword"},
+  stone:{light:"stone_dagger",normal:"stone_sword",heavy:"stone_longsword"},
+  iron:{light:"iron_dagger",normal:"iron_sword",heavy:"iron_longsword"}
+};
+// 基本武器データ。slot=装備枠 / materials・weights=使用可能な素材・重量 / statsRef=性能・見た目の参照先(null=未実装) /
+// fixedRef=素材・重量を持たない固定武器の参照先 / abilityGroup=特殊能力のグループ(nullで能力なし) / lottery=抽選対象のON/OFF
+const WEAPON_BASES={
+  sword:{id:"sword",type:"sword",name:"剣",slot:"melee",materials:["wood","stone","iron"],weights:["light","normal","heavy"],statsRef:_SWORD_REF,abilityGroup:"melee",lottery:true},
+  ragged_sword:{id:"ragged_sword",type:"sword",name:"ボロボロの剣",slot:"melee",materials:[],weights:["normal"],fixedRef:"ragged_sword",abilityGroup:"melee",lottery:false},
+  // 以下は未実装の武器種(登録枠のみ。性能・見た目・攻撃処理は未作成。抽選はOFF)
+  spear:{id:"spear",type:"spear",name:"槍",slot:"melee",materials:["wood","stone","iron"],weights:["light","normal","heavy"],statsRef:{wood:{light:"light_spear",normal:"spear",heavy:"great_spear"},stone:{light:"stone_light_spear",normal:"stone_spear",heavy:"stone_great_spear"},iron:{light:"iron_light_spear",normal:"iron_spear",heavy:"iron_great_spear"}},abilityGroup:"melee",lottery:true},   // v2.5.6 木の槍 / 石の槍を実装(鉄は未実装=仮アイテム)
+  hammer:{id:"hammer",type:"hammer",name:"ハンマー",slot:"melee",materials:["wood","stone","iron"],weights:["light","normal","heavy"],statsRef:{wood:{light:"wooden_light_hammer",normal:"wooden_hammer",heavy:"wooden_heavy_hammer"},stone:{light:"stone_light_hammer",normal:"stone_hammer",heavy:"stone_heavy_hammer"},iron:{light:"iron_light_hammer",normal:"iron_hammer",heavy:"iron_heavy_hammer"}},abilityGroup:"melee",lottery:true},   // v2.6.8 宝箱抽選対象に追加 / v2.6.2 木のハンマー3種のみ登録(石・鉄は未登録)
+  bow:{id:"bow",type:"bow",name:"弓",slot:"ranged",materials:["wood","ancient_wood","black_wood"],weights:["light","normal","heavy"],statsRef:BOW_IDS,abilityGroup:null,lottery:true},   // v2.9.0 弓9種を宝箱抽選対象に追加 / v2.8.0 弓9種を登録
+  ragged_bow:{id:"ragged_bow",type:"bow",name:"ボロボロの弓",slot:"ranged",materials:[],weights:["normal"],fixedRef:"ragged_bow",abilityGroup:null,lottery:false},   // v2.8.0 ボロボロの弓(固定武器・抽選対象外)
+  glove:{id:"glove",type:"glove",name:"ナックル",slot:"melee",materials:["leather","stone","iron"],weights:["light","normal","heavy"],statsRef:KNUCKLE_IDS,abilityGroup:"melee",lottery:true},   // v2.7.8 宝箱抽選対象に追加(革・石・鉄×3重量の9種) / v2.7.1 ナックル正式登録(武器種IDはglove流用)
+  shuriken:{id:"shuriken",type:"shuriken",name:"手裏剣",slot:"ranged",materials:["wood","stone","iron"],weights:["light","normal","heavy"],statsRef:null,abilityGroup:null,lottery:false},
+  boomerang:{id:"boomerang",type:"boomerang",name:"ブーメラン",slot:"ranged",materials:["wood","hard_wood","iron"],weights:["light","normal","heavy"],statsRef:null,abilityGroup:null,lottery:false}
+};
+{  // 参照先の無い武器種には、インベントリ表示用の仮アイテム(装備不可・仮アイコン)を登録する
+  let k=0;for(const id of Object.keys(WEAPON_BASES)){const b=WEAPON_BASES[id];k++;
+    if(!b.fixedRef&&(!b.statsRef||b.materials.some(m=>!b.statsRef[m])))ITEMS["wpn_"+id]={id:"wpn_"+id,name:b.name,cat:"weapon",ord:20+k,max:1,equip:null,desc:""};}
+}
+const WEAPON_INST={};   // 武器個体の保管庫 {uid: 個体データ}(個体ごとに独立したオブジェクト)
+const _WSESSION=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let _WSEQ=0;
+function newWeaponUid(){let u;do{u="w"+_WSESSION+"-"+(++_WSEQ);}while(WEAPON_INST[u]);return u;}   // 重複しない個体ID
+function weaponRefId(baseId,material,weight){   // 個体→既存の武器ID(性能・見た目の参照先)。無ければnull
+  const b=WEAPON_BASES[baseId];if(!b)return null;if(b.fixedRef)return b.fixedRef;
+  const r=b.statsRef&&b.statsRef[material]&&b.statsRef[material][weight];return r||null;
+}
+function weaponItemId(inst){return weaponRefId(inst.base,inst.material,inst.weight)||"wpn_"+inst.base;}   // インベントリ上のアイテムID
+function createWeaponInstance(baseId,material,weight,abilities){   // 新しい個体を生成(毎回新しいuid。不正な構成はnull)
+  const b=WEAPON_BASES[baseId];if(!b)return null;
+  const mat=b.materials.length?material:null;
+  if(b.materials.length&&!b.materials.includes(mat))return null;
+  if(!b.weights.includes(weight))return null;
+  const ab=[];for(const a of (abilities||[]))if(WEAPON_ABILITIES[a]&&b.abilityGroup&&WEAPON_ABILITIES[a].groups.includes(b.abilityGroup)&&!ab.includes(a))ab.push(a);   // 重複・不正な能力は除く
+  const inst={uid:newWeaponUid(),base:baseId,material:mat,weight,abilities:ab};
+  WEAPON_INST[inst.uid]=inst;return inst;
+}
+const getWeaponInst=uid=>uid?(WEAPON_INST[uid]||null):null;
+function removeWeaponInstance(uid){delete WEAPON_INST[uid];}   // 将来の売却・消費用(その個体だけを消す)
+const _LEGACY_W={};   // 既存の武器ID→個体構成(逆引き)
+for(const bid of Object.keys(WEAPON_BASES)){const b=WEAPON_BASES[bid];
+  if(b.fixedRef)_LEGACY_W[b.fixedRef]={base:bid,material:null,weight:b.weights[0]};
+  else if(b.statsRef)for(const m of Object.keys(b.statsRef))for(const w of Object.keys(b.statsRef[m]))_LEGACY_W[b.statsRef[m][w]]={base:bid,material:m,weight:w};}
+function weaponInstForItem(id){   // 個体指定なしで武器が追加された時(開発用自動追加・初期装備など)の個体生成
+  const l=_LEGACY_W[id];
+  if(l)return createWeaponInstance(l.base,l.material,l.weight,[]);
+  const bid=String(id).replace(/^wpn_/,""),b=WEAPON_BASES[bid];
+  return b?createWeaponInstance(bid,b.materials[0]||null,b.weights[0],[]):null;
+}
+// ---- 表示(名前・説明は個体データから組み立てる。既存の剣は能力なしなら従来どおりの文言) ----
+function wiName(id,uid){
+  const w=getWeaponInst(uid),d=ITEMS[id];if(!w||weaponRefId(w.base,w.material,w.weight))return d.name;
+  return (w.material?WEAPON_MATERIALS[w.material]+"の":"")+WEAPON_BASES[w.base].name;
+}
+function wiDesc(id,uid){
+  const w=getWeaponInst(uid),d=ITEMS[id];let t=itemDesc(d);if(!w)return t;
+  if(!weaponRefId(w.base,w.material,w.weight))t=(w.material?"素材:"+WEAPON_MATERIALS[w.material]+"　":"")+"重量:"+WEAPON_WEIGHTS[w.weight]+"　(性能・見た目は未実装)";
+  if(w.abilities.length)t+="　【特殊能力:"+w.abilities.map(a=>WEAPON_ABILITIES[a].name).join("・")+"】";
+  return t;
+}
+// ---- 抽選基盤(確率は設定データ。外部から setWeaponLotteryConfig で変更できる) ----
+// ★ 下の数値は動作確認用のテスト設定であり、正式なゲームバランスではない。
+const WEAPON_LOTTERY_CONFIG={
+  type:{sword:1,spear:1,hammer:1,bow:1,glove:1,shuriken:1,boomerang:1},   // 武器種の重み(基本武器データのlotteryがtrueの種類だけが対象)
+  material:{default:{wood:1,stone:1,iron:1,leather:1,ancient_wood:1,black_wood:1,hard_wood:1}},   // 素材の重み(武器種ごとの上書きは material.<武器ID> に書く)
+  weight:{default:{light:1,normal:1,heavy:1}},   // 重量の重み(武器種ごとの上書きは weight.<武器ID> に書く)
+  ability:{count:{0:1,1:1,2:1,3:1},pool:{flame:1,freeze:1,thunder:1,knockback:1,vampire:1,wave:1}}   // 能力の個数の重み / 能力ごとの重み
+};
+function setWeaponLotteryConfig(patch){   // 設定の一部を差し替える(例: setWeaponLotteryConfig({type:{sword:5}}))
+  for(const k of Object.keys(patch||{})){const v=patch[k];
+    if(v&&typeof v==="object"&&!Array.isArray(v)&&WEAPON_LOTTERY_CONFIG[k]&&typeof WEAPON_LOTTERY_CONFIG[k]==="object")Object.assign(WEAPON_LOTTERY_CONFIG[k],v);else WEAPON_LOTTERY_CONFIG[k]=v;}
+}
+function pickWeighted(tbl,rng){   // {キー:重み} から1つ選ぶ。重み0以下は除外。候補なしはnull
+  rng=rng||Math.random;const ks=Object.keys(tbl).filter(k=>tbl[k]>0);let tot=0;for(const k of ks)tot+=tbl[k];if(tot<=0)return null;
+  let r=rng()*tot;for(const k of ks){r-=tbl[k];if(r<0)return k;}return ks[ks.length-1];
+}
+function rollWeaponBase(cfg,rng){cfg=cfg||WEAPON_LOTTERY_CONFIG;const t={};for(const id of Object.keys(WEAPON_BASES)){const b=WEAPON_BASES[id];if(b.lottery&&cfg.type&&cfg.type[id]>0)t[id]=cfg.type[id];}return pickWeighted(t,rng);}   // 武器種の抽選
+function rollMaterial(baseId,cfg,rng){   // 素材の抽選(使用可能な素材だけが対象。素材を持たない武器はnull)
+  cfg=cfg||WEAPON_LOTTERY_CONFIG;const b=WEAPON_BASES[baseId];if(!b||!b.materials.length)return null;
+  const src=cfg.material[baseId]||cfg.material.default||{},t={};for(const m of b.materials)t[m]=src[m]!==undefined?src[m]:1;return pickWeighted(t,rng);
+}
+function rollWeight(baseId,cfg,rng){   // 重量の抽選(使用可能な重量だけが対象)
+  cfg=cfg||WEAPON_LOTTERY_CONFIG;const b=WEAPON_BASES[baseId];if(!b)return null;
+  const src=cfg.weight[baseId]||cfg.weight.default||{},t={};for(const w of b.weights)t[w]=src[w]!==undefined?src[w]:1;return pickWeighted(t,rng);
+}
+function rollAbilities(baseId,cfg,rng){   // 特殊能力の抽選(個数→重複なしで能力を選ぶ。0個もあり)
+  cfg=cfg||WEAPON_LOTTERY_CONFIG;const b=WEAPON_BASES[baseId];if(!b||!b.abilityGroup)return [];
+  const pool={};for(const a of Object.keys(WEAPON_ABILITIES))if(WEAPON_ABILITIES[a].groups.includes(b.abilityGroup)&&cfg.ability.pool[a]>0)pool[a]=cfg.ability.pool[a];
+  let n=+pickWeighted(cfg.ability.count,rng)||0;n=Math.min(n,Object.keys(pool).length);const out=[];
+  while(out.length<n){const a=pickWeighted(pool,rng);if(a===null)break;out.push(a);delete pool[a];}return out;
+}
+function rollWeaponInstance(cfg,rng){   // 4つの抽選をまとめて個体を1つ生成(毎回新しい個体ID)。抽選対象が無ければnull
+  const bid=rollWeaponBase(cfg,rng);if(!bid)return null;
+  return createWeaponInstance(bid,rollMaterial(bid,cfg,rng),rollWeight(bid,cfg,rng),rollAbilities(bid,cfg,rng));
+}
+function giveWeaponInstance(inst){   // 個体をインベントリへ(満杯なら入手せず個体も破棄)。入手できたらtrue
+  if(!inst)return false;
+  if(addItem(weaponItemId(inst),1,inst.uid)>0){removeWeaponInstance(inst.uid);return false;}return true;
+}
+const EQ={melee:"ragged_sword",ranged:"ragged_bow",head:null,body:null,feet:null};   // v2.6.9 初期装備はボロボロの剣(標準仕様・指示なく変更しない)
+const EQ_UID={melee:null,ranged:null,head:null,body:null,feet:null};   // v2.5.5c-a 装備中の武器の個体ID(EQのIDは性能・見た目の参照先として従来どおり)
+EQ_UID.melee=weaponInstForItem("ragged_sword").uid;
+EQ_UID.ranged=weaponInstForItem("ragged_bow").uid;   // v2.8.9 初期装備のボロボロの弓
+const eqUidOf=k=>(k==="p0"||k==="p1")?null:(EQ_UID[k]||null);
 // ==== [DEV-TEST 開発用・一時処理 ここから] 武器ごとの開発用・自動インベントリ追加設定(本番の初期所持品・入手方法の設定ではない。開発画面での動作確認用) ====
 // 武器ごとに true=起動時に1個追加 / false=追加しない。今後追加する武器も、この表に1行足すだけで個別にON/OFFできる。
-// 装備中・所持済みの武器は重複して追加しない(木のソードは初期装備のためONでも追加されない)。
+// 装備中・所持済みの武器は重複して追加しない(ボロボロの剣は初期装備のためONでも追加されない)。
 const DEV_AUTO_ADD={
   ragged_sword:true,       // v2.5.5a ボロボロの剣(現在の開発画面での動作確認用。将来の入手方法を決める設定ではない)
   wooden_dagger:true,
   wooden_sword:true,
   wooden_longsword:true,
-  stone_dagger:true,stone_sword:true,stone_longsword:true,   // v2.5.5a-fix2 攻撃音の聞き比べ用に一時的にON(確認後、石・鉄6種をfalseに戻す)
-  iron_dagger:true,iron_sword:true,iron_longsword:true
+  stone_dagger:false,stone_sword:false,stone_longsword:false,   // v2.5.5b-a 石・鉄の剣6種はOFF
+  iron_dagger:false,iron_sword:false,iron_longsword:false,
+  light_spear:true,spear:true,great_spear:true,   // v2.5.6 木の槍3種(動作確認用。本番の入手方法の設定ではない)
+  stone_light_spear:false,stone_spear:false,stone_great_spear:false,   // v2.6.1 石の槍3種は初期インベントリに自動追加しない(宝箱から入手)
+  iron_light_spear:false,iron_spear:false,iron_great_spear:false,   // v2.6.1 鉄の槍3種も初期インベントリに自動追加しない(宝箱から入手)
+  wooden_light_hammer:true,wooden_hammer:true,wooden_heavy_hammer:true,
+  stone_light_hammer:false,stone_hammer:false,stone_heavy_hammer:false,
+  iron_light_hammer:false,iron_hammer:false,iron_heavy_hammer:false,   // v2.6.9 石・鉄の剣/槍/ハンマー18種を確認用にON / v2.6.6 鉄のハンマー3種も開発用インベントリに表示 / v2.6.5 石のハンマー3種も開発用インベントリに表示 / v2.6.2 木のハンマー3種(動作確認用。本番の入手方法の設定ではない)
+  leather_knuckle:true,leather_fist_guard:true,leather_heavy_knuckle:true,   // v2.7.2 革・石・鉄のナックル9種を開発用に自動追加 / v2.7.2 石・鉄の剣/槍/ハンマー18種は自動追加OFF(確認用。本番の入手方法の設定ではない)
+  stone_knuckle:false,stone_fist_guard:false,stone_heavy_knuckle:false,   // v2.7.8 石・鉄のナックル6種は開発用自動追加OFF(宝箱から入手)
+  iron_knuckle:false,iron_fist_guard:false,iron_heavy_knuckle:false,
+  wooden_short_bow:true,wooden_bow:true,wooden_long_bow:true,ragged_bow:true,   // v2.8.0 木の弓3種・ボロボロの弓は開発用に自動追加(動作確認用。本番の入手方法の設定ではない)
+  ancient_short_bow:false,ancient_bow:false,ancient_long_bow:false,   // v2.9.0 古木・黒木の弓6種は自動追加OFF(宝箱から入手)
+  black_short_bow:false,black_bow:false,black_long_bow:false
 };
 const DEV_SWORD_TEST_ON_START=true;   // 全体スイッチ。falseで通常起動時の自動追加を終了(以降は特殊能力の動作確認時のみ devGiveSwordTestItems() を手動で呼ぶ)
 const devOwns=id=>Object.values(EQ).includes(id)||INV.slots.some(s=>s&&s.id===id);   // 装備中またはバッグ内にあるか
@@ -1888,7 +3120,65 @@ let WSEL="melee";   // クイック選択中の武器枠
 const canMelee=()=>WSEL==="melee"&&!!EQ.melee;   // 攻撃できるのは近接武器を選択中かつ装備中のときだけ
 function fixWsel(){if(!EQ[WSEL]){const o=WSEL==="melee"?"ranged":"melee";if(EQ[o])WSEL=o;}}
 function onEquipChange(){fixWsel();P.latch=false;cancelAtk();}
+function drawKnuckleIcon(id,c,R){   // v2.7.7 ナックル正式アイコン: 戦闘画面で拳に装着される四角いナックル(drawFistAt)と同じ配色・形状。重量で大きさと形(軽=拳頭のみ / 中=ガード板 / 重=手首の帯+厚い拳頭)、素材で質感を変える
+  const st=KNUCKLE_STATS[id],pal=KN_PAL[st.mat],fr=st.fr,n=fr*2+1,ox=16-n,oy=16-n,Q=(col,x,y,w,h)=>R(col,ox+x*2,oy+y*2,w*2,h*2);   // 1マス=2px
+  Q(pal[0],0,0,n,n);Q(pal[1],1,1,n-2,n-2);Q(pal[2],1,1,n-2,1);Q(pal[3],1,n-2,n-2,1);   // 輪郭・地色・上=明 / 下=暗
+  Q(pal[0],n-3,1,1,n-2);   // 指の付け根の溝
+  if(st.mat==="leather"){Q(pal[3],fr-1,1,1,n-2);for(let y=2;y<n-2;y+=2)Q(pal[2],fr,y,1,1);}   // 革: 手の甲のベルト+縫い目
+  else if(st.mat==="stone"){Q("#d0d4d7",2,2,1,1);Q("#4a4f55",3,fr+1,2,1);Q(pal[0],n-2,1,1,1);Q(pal[0],1,n-2,2,1);if(fr>=5)Q("#5f646b",n-5,n-4,1,1);}   // 石: 欠け・斑点
+  else{Q(pal[3],fr-1,1,1,n-2);Q(pal[2],n-2,2,1,1);Q(pal[2],n-2,fr,1,1);Q(pal[2],n-2,n-3,1,1);Q("#ffffff",2,2,1,1);}   // 鉄: 継ぎ目・拳頭のプレート・反射
+  const y1=Math.floor(n/3),y2=Math.floor(n*2/3);Q(pal[0],n-4,y1,3,1);Q(pal[0],n-4,y2,3,1);   // 拳頭の指の区切り(拳に装着する形に見せる)
+  if(st.weight==="normal"){Q(pal[0],n-2,0,2,n);Q(pal[2],n-2,1,1,n-2);}   // フィストガード: 拳頭を覆うガード板
+  if(st.weight==="heavy"){Q(pal[0],0,0,3,n);Q(pal[3],1,1,1,n-2);Q(pal[0],n-2,0,2,n);Q(pal[2],n-2,1,1,n-2);}   // ヘビーナックル: 厚い手首の帯+頑丈な拳頭
+}
+function drawBowIcon(id,c,R){   // v2.8.0 弓アイコン: 重量で弓身の長さ(ショート/ボウ/ロング)、素材で色(木=茶 / 古木=苔むした金茶 / 黒木=黒 / ボロボロ=くすんだ茶+切れた弦)
+  const st=BOW_STATS[id],PAL={wood:["#3b2412","#8a5a2c","#b57f43"],ancient_wood:["#2f2a16","#7a6a34","#b4a35a"],black_wood:["#08080b","#2b2b33","#5a5a68"],ragged:["#2e241b","#4d3a2a","#6a5440"]}[st.mat];
+  const h={light:9,normal:12,heavy:14.5}[st.weight],cx=st.weight==="light"?11:13,gx=(-6+2*cx)/4;   // h=弓身の半分の長さ / gx=握りの位置
+  c.save();c.translate(15,16);c.rotate(Math.PI/10);c.lineCap="round";c.lineJoin="round";
+  const limb=(lw,col,dx)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(-3+dx,-h);c.quadraticCurveTo(cx+dx,0,-3+dx,h);c.stroke();};
+  limb(4.6,PAL[0],0);limb(3,PAL[1],0);limb(1,PAL[2],-.6);   // 輪郭・弓身・ハイライト
+  if(st.mat==="ancient_wood"){R("#5e8a3a",gx-1,-h*.45,2,2);R("#5e8a3a",gx+.5,h*.35,2,1.5);R("#7fae4e",gx-2,h*.15,1.5,1.5);R("#7fae4e",gx,-h*.75,1.5,1.5);}   // 古木: 苔
+  if(st.mat==="black_wood"){R("#8a8a9a",gx+.4,-h*.5,1,3);R("#8a8a9a",gx-.4,h*.3,1,2);}   // 黒木: 艶
+  if(st.mat==="ragged"){R("#2e241b",gx-1,-h*.55,2,1);R("#2e241b",gx,h*.5,2,1);}   // ボロボロ: ひび割れ
+  c.strokeStyle=st.mat==="ragged"?"#9a8f78":"#ece6d2";c.lineWidth=1;c.beginPath();
+  if(st.mat==="ragged"){c.moveTo(-3,-h);c.lineTo(-3.4,-h*.25);c.moveTo(-2.6,h*.3);c.lineTo(-3,h);}   // 切れてほつれた弦
+  else{c.moveTo(-3,-h);c.lineTo(-3,h);}
+  c.stroke();
+  R("#3b2412",gx-1.6,-2.8,3.6,5.6);R("#6b4526",gx-1.2,-2.4,2.8,1.4);R("#241608",gx-1.2,.2,2.8,1);   // 握り(革巻き)
+  R(PAL[0],-4.2,-h-1,2.4,1.6);R(PAL[0],-4.2,h-.6,2.4,1.6);   // 弓の端の弦受け
+  c.restore();
+}
 function drawEquipIcon(id,c,R){
+  if(isBow(id)){drawBowIcon(id,c,R);return true;}   // v2.8.0 弓(9種+ボロボロの弓)のアイコン
+  if(isKnuckle(id)){drawKnuckleIcon(id,c,R);return true;}   // v2.7.7 ナックルの正式アイコン   // v2.7.1 ナックルの仮アイコン(後続Partで正式な拳アイコンへ差し替える: この分岐を差し替えるだけでよい)
+  if(id==="light_spear"||id==="spear"||id==="great_spear"||id==="stone_light_spear"||id==="stone_spear"||id==="stone_great_spear"||id==="iron_light_spear"||id==="iron_spear"||id==="iron_great_spear"){   // v2.5.6 木の槍アイコン(斜め・柄+槍先) / 石の槍は槍先を石色にする
+    const st=id.startsWith("stone_"),ir=id.startsWith("iron_"),bid=st?id.slice(6):ir?id.slice(5):id;
+    const L=bid==="light_spear"?20:bid==="spear"?24:28,W=bid==="light_spear"?5:bid==="spear"?6:7,hl=W*SPEAR_HEAD_RATIO*.6,x0=-L/2-hl/2-2;
+    c.save();c.translate(16,16);c.rotate(-Math.PI/4);
+    R("#5a3a20",x0,-1.5,L,3);R("#8a5a2c",x0+1,-.5,L-1,2);R("#b57f43",x0+1,-1,L-1,.8);
+    if(st){   // v2.5.16 石の穂先アイコン: 欠けのある暗い縁取り+上明/下暗の面+蔓の巻き
+      const hw=W*.35,bx=x0+L,tx=bx+hl;
+      c.fillStyle="#3a3f45";c.beginPath();c.moveTo(tx,0);c.lineTo(bx+hl*.7,-hw*.3);c.lineTo(bx+hl*.62,-hw*.3+.8);c.lineTo(bx+hl*.4,-hw*.7+.8);c.lineTo(bx+hl*.3,-hw*.7);c.lineTo(bx,-hw);c.lineTo(bx,hw);c.lineTo(bx+hl*.35,hw*.7);c.lineTo(bx+hl*.45,hw*.7-.8);c.lineTo(bx+hl*.72,hw*.3-.6);c.lineTo(bx+hl*.78,hw*.3);c.fill();
+      c.fillStyle="#8c9096";c.beginPath();c.moveTo(tx-1,0);c.lineTo(bx+.5,hw-.8);c.lineTo(bx+.5,-hw+.8);c.fill();
+      c.fillStyle="#c3c8cc";c.beginPath();c.moveTo(tx-1,0);c.lineTo(bx+.5,-hw+.8);c.lineTo(bx+.5,0);c.fill();
+      c.fillStyle="#666c73";c.beginPath();c.moveTo(tx-1.5,.3);c.lineTo(bx+.5,.3);c.lineTo(bx+.5,hw-.8);c.fill();
+      R("#9a7a45",bx-1.6,-2.2,2.6,4.4);R("#4b3a20",bx-.7,-2.2,.7,4.4);   // 蔓の巻き
+      c.restore();return true;
+    }
+    if(ir){   // v2.5.18 鉄の穂先アイコン: 暗い輪郭+鉄の地色・上面ハイライト・下面の影・稜線+金属の袋穂
+      const hw=W*.35,bx=x0+L,tx=bx+hl;
+      c.fillStyle="#2f353b";c.beginPath();c.moveTo(tx,0);c.lineTo(bx,hw);c.lineTo(bx,-hw);c.fill();
+      c.fillStyle="#b4bdc4";c.beginPath();c.moveTo(tx-1,0);c.lineTo(bx+.5,hw-.8);c.lineTo(bx+.5,-hw+.8);c.fill();
+      c.fillStyle="#eef3f6";c.beginPath();c.moveTo(tx-1,0);c.lineTo(bx+.5,-hw+.8);c.lineTo(bx+.5,0);c.fill();
+      c.fillStyle="#6b7680";c.beginPath();c.moveTo(tx-1.5,.3);c.lineTo(bx+.5,.3);c.lineTo(bx+.5,hw-.8);c.fill();
+      R("#8f9aa2",bx+.5,-.2,hl-2,.5);
+      R("#2f353b",bx-2.2,-2.3,3.4,4.6);R("#7d838c",bx-1.8,-2,2.6,4);R("#d9e0e5",bx-1.8,-2,2.6,1);   // 袋穂
+      c.restore();return true;
+    }
+    c.fillStyle="#5a3a20";c.beginPath();c.moveTo(x0+L+hl,0);c.lineTo(x0+L,W*.35);c.lineTo(x0+L,-W*.35);c.fill();
+    c.fillStyle="#b9803f";c.beginPath();c.moveTo(x0+L+hl-1,0);c.lineTo(x0+L+.5,W*.35-.8);c.lineTo(x0+L+.5,-W*.35+.8);c.fill();
+    c.restore();return true;
+  }
   if(id==="ragged_sword"){   // v2.5.5a ボロボロの剣アイコン(錆びて欠けた鉄の刃・擦り切れた柄)
     c.save();c.translate(16,16);c.rotate(-Math.PI/4);
     R("#2e241b",-15,-3,10,6);R("#4d3a2a",-14,-2,8,4);R("#33261b",-12,-2,1,4);R("#33261b",-9,-2,1,4);R("#6a5440",-13,-2,2,1);R("#2e241b",-8,-3,1,2);   // 柄(擦り切れた巻き)
@@ -1932,6 +3222,31 @@ function drawEquipIcon(id,c,R){
     c.fillStyle="#b9803f";c.beginPath();c.moveTo(x0+L,-w/2);c.lineTo(x0+L+3.5,0);c.lineTo(x0+L,w/2);c.fill();
     c.restore();return true;
   }
+  const stoneHm=/^stone_(light_|heavy_)?hammer$/.test(id),ironHm=/^iron_(light_|heavy_)?hammer$/.test(id);if(stoneHm)id=id.replace("stone_","wooden_");else if(ironHm)id=id.replace("iron_","wooden_");   // v2.6.5-B 石 / v2.6.7 鉄のハンマーは木のハンマーと同じ寸法で描き、頭部だけ素材の質感にする
+  if(id==="wooden_light_hammer"||id==="wooden_hammer"||id==="wooden_heavy_hammer"){   // v2.6.4 木のハンマーアイコン(斜め持ち): 頭部の大きさで軽・標準・重を描き分ける
+    const hv=id==="wooden_light_hammer"?{hd:7,hw:11,ht:3,cx:5}:id==="wooden_hammer"?{hd:9,hw:14,ht:4,cx:6}:{hd:11,hw:18,ht:5,cx:6},hx0=hv.cx-hv.hd/2,h2=hv.hw/2,hh=hv.ht/2,hd=hv.hd,hw=hv.hw;
+    c.save();c.translate(15,17);c.rotate(-Math.PI/4);
+    R("#4a2f1b",-15,-hh-1,hx0+16,hv.ht+2);R("#8a5a2c",-14,-hh,hx0+15,hv.ht);R("#b57f43",-14,-hh,hx0+15,1.5);R("#5a3a20",-14,hh-1,hx0+15,1);   // 柄
+    R("#523419",-11,-hh,1,hv.ht);R("#523419",-8,-hh,1,hv.ht);R("#523419",-5,-hh,1,hv.ht);                                              // 握りの巻き
+    R("#4a2f1b",-16,-hh-1.5,3,hv.ht+3);R("#6e4a2b",-15,-hh-.5,1,hv.ht+1);                                                              // 柄尻
+    if(stoneHm){   // v2.6.5-B 石の頭部: 縁取り+石地+明暗+欠け+斑点+ひび+蔓の巻き
+      R("#3a3f45",hx0-1,-h2-1,hd+2,hw+2);R("#8c9096",hx0,-h2,hd,hw);
+      R("#c3c8cc",hx0,-h2,hd,2.5);R("#5d6268",hx0,h2-2.5,hd,2.5);R("#aeb3b8",hx0+hd-1.5,-h2+2.5,1.5,hw-5);R("#666c73",hx0,-h2+2.5,1.5,hw-5);
+      R("#3a3f45",hx0,-h2,1.5,1.5);R("#3a3f45",hx0+hd-1.5,h2-1.5,1.5,1.5);R("#d0d4d7",hx0+2,-h2+3,1,1);R("#5f646b",hx0+hd-3,-h2+5,1,1);R("#4a4f55",hx0+2,-h2+hw/2,hd-4,1);
+      R("#9a7a45",hx0-1.5,-hh-1.5,2.5,hv.ht+3);R("#4b3a20",hx0-1.5,-hh-1.5,1,hv.ht+3);
+    }else if(ironHm){   // v2.6.7 鉄の頭部: 暗い鋼の縁取り+銀灰の地色+明暗+反射+金属の締め金
+      R("#2a3037",hx0-1,-h2-1,hd+2,hw+2);R("#aab3ba",hx0,-h2,hd,hw);
+      R("#eef3f6",hx0,-h2,hd,2.5);R("#5b6670",hx0,h2-2.5,hd,2.5);R("#d4dce1",hx0+hd-1.5,-h2+2.5,1.5,hw-5);R("#6a757f",hx0,-h2+2.5,1.5,hw-5);
+      R("#ffffff",hx0+hd-3,-h2+1,1.5,1);R("#7d8890",hx0+2,-h2+hw/2-.5,hd-4,1);
+      R("#3a424a",hx0-1.5,-hh-1.5,2.5,hv.ht+3);R("#7d8890",hx0-1.5,-hh-1.5,1,1);
+    }else{
+    R("#4a2f1b",hx0-1,-h2-1,hd+2,hw+2);R("#b9803f",hx0,-h2,hd,hw);                                                                     // 頭部の輪郭・地色
+    R("#dba862",hx0,-h2,hd,2.5);R("#8f5f2e",hx0,h2-2.5,hd,2.5);R("#dba862",hx0+hd-1.5,-h2+2.5,1.5,hw-5);R("#a56f35",hx0,-h2+2.5,1.5,hw-5);   // 明暗・打撃面
+    R("#a56f35",hx0+2,-h2+4,hd-4,1);R("#a56f35",hx0+2,h2-5,hd-4,1);                                                                    // 木目
+    R("#6e4a2b",hx0-1.5,-hh-1.5,2.5,hv.ht+3);}                                                                                           // 柄と頭部のつなぎ
+    c.restore();return true;
+  }
+  if(String(id).startsWith("wpn_")){R("#2e2e36",6,6,20,20);R("#8a8f98",8,8,16,16);R("#5f646b",8,20,16,4);return true;}   // v2.5.5c-a 未実装武器種の仮アイコン(完成した見た目ではない)
   if(id!=="wooden_sword")return false;
   c.save();c.translate(16,16);c.rotate(-Math.PI/4);
   R("#5a3a20",-14,-3.5,28,7);R("#4a2f1b",-15,-2.5,3,5);
@@ -1973,20 +3288,20 @@ function equipFrom(i,key){   // バッグ枠iのアイテムを装備枠keyへ(�
   if(!d.equip){invMsg("装備できないアイテムです");refreshInv();return;}
   if(!key)key=d.equip;
   if(d.equip!==key){invMsg(`${EQ_NAME[key]}の枠には装備できません`);refreshInv();return;}
-  const old=EQ[key];
+  const old=EQ[key],oldUid=EQ_UID[key];   // v2.5.5c-a 個体IDも一緒に入れ替える
   it.n--;if(it.n<=0)INV.slots[i]=null;
   if(old){   // 入れ替え: 外した装備は元の枠へ、空きがなければ最初の空き枠へ
-    if(!INV.slots[i])INV.slots[i]={id:old,n:1};
-    else if(addItem(old,1)>0){it.n++;INV.slots[i]=it;invMsg("バッグがいっぱいです");refreshInv();return;}
+    if(!INV.slots[i])INV.slots[i]={id:old,n:1,uid:oldUid};
+    else if(addItem(old,1,oldUid)>0){it.n++;INV.slots[i]=it;invMsg("バッグがいっぱいです");refreshInv();return;}
   }
-  EQ[key]=it.id;INV.sel=null;INV.eqSel=null;
+  EQ[key]=it.id;EQ_UID[key]=it.uid||null;INV.sel=null;INV.eqSel=null;
   onEquipChange();sfx("equip");invMsg(`${d.name}を装備した`);refreshInv();
 }
 function unequip(key,at){   // 装備を外してバッグの空き枠へ戻す
   const id=EQ[key];if(!id)return;
   let j=(at!==undefined&&at!==null&&!INV.slots[at])?at:INV.slots.findIndex(s=>!s);
   if(j<0){invMsg("バッグがいっぱいです");refreshInv();return;}
-  INV.slots[j]={id,n:1};EQ[key]=null;INV.eqSel=null;
+  INV.slots[j]={id,n:1,uid:EQ_UID[key]};EQ[key]=null;EQ_UID[key]=null;INV.eqSel=null;
   onEquipChange();sfx("equip");refreshInv();
 }
 function tapEq(k){
@@ -2004,7 +3319,7 @@ function tapEq(k){
 }
 $id("bUneq").addEventListener("click",()=>{   // 装備を外してバッグへ戻す / ポーション設定の解除
   const k=INV.eqSel;if(!k)return;
-  if(isPk(k)){QS[+k[1]]=null;INV.eqSel=null;sfx("move");refreshInv();}else unequip(k);
+  if(isPk(k)){if(qsReturn(+k[1])){INV.eqSel=null;sfx("move");}else invMsg("バッグがいっぱいです");refreshInv();}else unequip(k);   // v2.5.5f 個数ごとバッグへ戻す
 });
 // ---- 武器クイック選択(右スティック付近) ----
 const wq={};
@@ -2017,7 +3332,7 @@ const wq={};
     el.addEventListener("pointerdown",e=>{
       e.preventDefault();unlockAudio();
       if(INV.open||isDead()||!EQ[k]){flashEl(el);return;}   // 空の枠は選択できない
-      if(WSEL!==k){WSEL=k;P.latch=false;cancelAtk();}
+      if(WSEL!==k){if(BOW.btn){flashEl(el);return;}WSEL=k;P.latch=false;cancelAtk();}   // v2.8.1 弓の溜め中は武器変更不可
     });
   }
 }
@@ -2050,11 +3365,19 @@ for(const [ki,k] of ["heal","spd","atk"].entries())for(let t=0;t<3;t++){
 }
 // ---- 状態(クールダウンは種類ごと / 効果は種類ごとに1つ・上書き) ----
 const PS={cd:{heal:0,spd:0,atk:0},buf:{spd:null,atk:null}};
-const QS=[null,null];   // クイックスロット登録: アイテム種類(id)に紐づく。バッグ内の位置とは無関係
+const QS=[null,null];   // v2.5.5f クイックスロットの中身(アイテム種類id)。個数はQNで持ち、バッグとは別の所持分(二重所持しない)
+const QN=[0,0];         // クイックスロットの所持個数(QS[i]がnullなら0)
 const qsLabel=k=>QS[k]?ITEMS[QS[k]].name:"なし";
 const atkMul=()=>PS.buf.atk?1+PS.buf.atk.pct:1;
 const spdMul=()=>PS.buf.spd?1+PS.buf.spd.pct:1;
 const invCount=id=>{let n=0;for(const s of INV.slots)if(s&&s.id===id)n+=s.n;return n;};
+function qsReturn(i){   // v2.5.5d-g スロットのポーションを一括でバッグへ戻す。全数収納できるときだけ戻し、無理ならスロット・バッグとも一切変更しない
+  const id=QS[i];if(!id)return true;
+  const n=QN[i];if(n<=0){QS[i]=null;QN[i]=0;return true;}
+  const snap=INV.slots.map(s=>s?{...s}:null);
+  if(addItem(id,n)>0){for(let k=0;k<INV_SIZE;k++)INV.slots[k]=snap[k];return false;}   // 一部しか入らない→バッグを元に戻して中止
+  QS[i]=null;QN[i]=0;return true;
+}
 function removeItem(id,n){
   for(let i=INV_SIZE-1;i>=0&&n>0;i--){const s=INV.slots[i];if(s&&s.id===id){const a=Math.min(n,s.n);s.n-=a;n-=a;if(s.n<=0)INV.slots[i]=null;}}
 }
@@ -2094,8 +3417,8 @@ function usePotion(qi){
   const q=pq[qi],id=QS[qi];
   if(INV.open||isDead()||!id){flashEl(q.el);return false;}
   const d=ITEMS[id],k=d.kind,K=POTK[k];
-  if(invCount(id)<=0||PS.cd[k]>0){flashEl(q.el);return false;}   // 所持0・同種クールダウン中は使えない
-  removeItem(id,1);
+  if(QN[qi]<=0||PS.cd[k]>0){flashEl(q.el);return false;}   // 所持0・同種クールダウン中は使えない
+  QN[qi]--;if(QN[qi]<=0){QN[qi]=0;QS[qi]=null;}   // 0個になったら空き枠
   PS.cd[k]=K.cd;
   if(k==="heal")PL.hp=Math.min(PCFG.maxHp,PL.hp+Math.round(PCFG.maxHp*K.pct[d.tier]));
   else PS.buf[k]={pct:K.pct[d.tier],t:K.dur[d.tier],dur:K.dur[d.tier]};   // 再使用は重ねず、量・時間を新しいもので上書き
@@ -2110,6 +3433,8 @@ function potionsTick(dt){
 function potionsOnDeath(){PS.buf.spd=PS.buf.atk=null;PS.cd.heal=PS.cd.spd=PS.cd.atk=0;}   // 効果解除・クールダウンリセット(登録は維持)
 function potionsOnRespawn(){   // 試作版: 9種類を各1個に戻す(他のアイテム・装備は維持)
   for(const id of POT_IDS){
+    const ks=[0,1].filter(k=>QS[k]===id);
+    if(ks.length){for(const k of ks)QN[k]=1;for(let i=0;i<INV_SIZE;i++){const s=INV.slots[i];if(s&&s.id===id)INV.slots[i]=null;}continue;}   // v2.5.5f スロットにある種類は1個にしてバッグ側の重複は消す
     let first=true;
     for(let i=0;i<INV_SIZE;i++){const s=INV.slots[i];if(s&&s.id===id){if(first){s.n=1;first=false;}else INV.slots[i]=null;}}
     if(first)addItem(id,1);
@@ -2131,7 +3456,7 @@ function qsCancel(){for(let i=0;i<2;i++){clearTimeout(qsTimers[i]);qsTimers[i]=n
       e.preventDefault();unlockAudio();
       try{el.setPointerCapture(e.pointerId);}catch(_){}
       q.done=false;clearTimeout(qsTimers[i]);
-      qsTimers[i]=setTimeout(()=>{qsTimers[i]=null;q.done=true;if(!INV.open)QS[i]=null;},650);   // 長押しで登録解除
+      qsTimers[i]=setTimeout(()=>{qsTimers[i]=null;q.done=true;if(!INV.open&&!qsReturn(i))pushNotice("バッグがいっぱいです");},650);   // 長押しで登録解除
     });
     el.addEventListener("pointerup",e=>{if(q.done)return;clearTimeout(qsTimers[i]);qsTimers[i]=null;q.done=true;usePotion(i);});
     for(const t of ["pointercancel","lostpointercapture"])el.addEventListener(t,()=>{clearTimeout(qsTimers[i]);qsTimers[i]=null;q.done=true;});
@@ -2143,7 +3468,7 @@ function qsUI(){
   for(let i=0;i<2;i++){
     const q=pq[i],id=QS[i],d=id?ITEMS[id]:null;
     if(q.id!==id){q.id=id;if(id){q.img.src=iconUrl(id);q.img.style.display="";q.lb.style.display="none";}else{q.img.style.display="none";q.lb.style.display="";}q.el.classList.toggle("empty",!id);}
-    const cnt=d?invCount(id):0,k=d?d.kind:null,cd=k?PS.cd[k]:0,b=k&&k!=="heal"?PS.buf[k]:null;
+    const cnt=d?QN[i]:0,k=d?d.kind:null,cd=k?PS.cd[k]:0,b=k&&k!=="heal"?PS.buf[k]:null;
     setT(q.n,d?String(cnt):"");
     setT(q.c,cd>0?String(Math.ceil(cd)):"");
     setT(q.t,b?Math.ceil(b.t)+"s":"");
@@ -2173,18 +3498,422 @@ function qsUI(){
 }
 function refreshPotSlots(sel){
   for(let i=0;i<2;i++){
-    const el=eqEls["p"+i],id=QS[i],c=id?invCount(id):0,v=id?id+"/"+c:"";
+    const el=eqEls["p"+i],id=QS[i],c=id?QN[i]:0,v=id?id+"/"+c:"";
     if(el.dataset.v!==v){el.dataset.v=v;el.innerHTML=id?`<img src="${iconUrl(id)}" alt=""><span class="n">${c}</span>`:`<span class="lb">薬${i+1}</span>`;}
     el.classList.toggle("empty",!id);el.classList.toggle("zero",!!id&&c<=0);
     el.classList.toggle("sel",INV.eqSel==="p"+i);
     el.classList.toggle("tgt",!!sel&&sel.cat==="potion");   // 選択中がポーションなら両枠を緑で示す
   }
 }
-function assignPotion(i,qi){   // バッグ枠iのポーションの種類を枠qiへ設定(以前の登録先のアイテムはバッグに残る)
+function assignPotion(i,qi){   // v2.5.5f バッグ枠iのポーションを枠qiへ移す(移した分だけバッグから減る。別種が入っていれば入れ替えてバッグへ戻す)
   const it=INV.slots[i];if(!it||ITEMS[it.id].cat!=="potion")return false;
-  QS[qi]=it.id;INV.sel=null;INV.eqSel=null;sfx("move");
-  invMsg(`枠${qi+1}に${ITEMS[it.id].name}を設定した`);refreshInv();return true;
+  const id=it.id,max=ITEMS[id].max,cur=QS[qi],cn=QN[qi];
+  let mv;
+  if(cur===id){   // 同種: 上限まで加算(入りきらない分はバッグに残す)
+    mv=Math.min(it.n,max-cn);
+    if(mv<=0){invMsg("その枠はいっぱいです");refreshInv();return false;}
+    QN[qi]=cn+mv;it.n-=mv;if(it.n<=0)INV.slots[i]=null;
+  }else{
+    const snap=INV.slots.map(s=>s?{...s}:null);
+    mv=Math.min(it.n,max);it.n-=mv;if(it.n<=0)INV.slots[i]=null;
+    if(cur){   // 別種: 元の中身をバッグへ戻す(戻せなければ全て元に戻して中止)
+      let rest;
+      if(!INV.slots[i]){INV.slots[i]={id:cur,n:cn};rest=0;}else rest=addItem(cur,cn);
+      if(rest>0){for(let k=0;k<INV_SIZE;k++)INV.slots[k]=snap[k];invMsg("バッグがいっぱいです");refreshInv();return false;}
+    }
+    QS[qi]=id;QN[qi]=mv;
+  }
+  INV.sel=null;INV.eqSel=null;sfx("move");
+  invMsg(`枠${qi+1}に${ITEMS[id].name}×${mv}を設定した`);refreshInv();return true;
 }
+// v2.5.5d-e 買取制限(ボロボロの剣は売却不可)・買取屋のスタック個数指定・ポーション屋の購入。防具屋は表示のみ(購入は未実装)
+// 構成: ShopTalk(共通の店主会話表示) / ShopView(画面表示だけ) / SHOP(入場・退場・ゲーム停止) / 仮設SHOPボタン(末尾・削除可)
+const SHOP_DEFS={
+  potion:{name:"ポーション屋",view:"shpotion",greet:{speaker:"店主",text:"（仮）いらっしゃい。ポーションを見ていってくれ。"}},
+  armor:{name:"防具屋",view:"sharmor",greet:{speaker:"店主",text:"（仮）いい防具が入っているよ。"}},
+  buyback:{name:"買取屋",view:"shbuyback",greet:{speaker:"店主",text:"（仮）いらない物があれば買い取るよ。"}}
+};
+const SHOP_SELECT_VIEW="shsel";
+const shopEl=id=>document.getElementById(id);
+
+// ===== 共通の店主会話表示(ショップごとに個別実装しない) =====
+// line = {speaker, text, portrait}。portrait に画像URLを渡すと店主の顔枠を表示できる(今回は未使用)
+const ShopTalk=(()=>{
+  const nameEl=shopEl("shtname"),textEl=shopEl("shttext"),pEl=shopEl("shtportrait");
+  return{
+    say(line){
+      const l=line||{};
+      nameEl.textContent=l.speaker||"";nameEl.style.display=l.speaker?"":"none";
+      textEl.textContent=l.text||"";
+      if(l.portrait){pEl.style.backgroundImage=`url("${l.portrait}")`;pEl.hidden=false;}
+      else{pEl.style.backgroundImage="";pEl.hidden=true;}
+    },
+    clear(){this.say(null);}
+  };
+})();
+
+// ===== v2.5.5d-e 個数指定ダイアログ(買取の移動・ポーション購入で共通利用) =====
+// open({title,initial,stepMax,okLabel,check(n)->{ok,text,talk},onOk(n),onCancel()})。check は入力が整数(1以上)のときだけ呼ばれる
+const QtyDialog=(()=>{
+  const st=document.createElement("style");
+  st.textContent=`#shqty{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+#shqty.on{display:flex}
+#shqty .shqbox{background:#20202c;color:#fff;border:2px solid #8a8aa0;border-radius:10px;padding:14px;width:min(320px,100%);box-sizing:border-box;font-family:inherit}
+#shqty .shqtitle{font-size:15px;font-weight:bold;margin-bottom:10px;text-align:center}
+#shqty .shqrow{display:flex;gap:8px;justify-content:center;align-items:center}
+#shqty .shqstep{width:44px;height:44px;font-size:22px;border-radius:8px;border:1px solid #8a8aa0;background:#33334a;color:#fff;cursor:pointer}
+#shqty .shqin{width:90px;height:44px;font-size:20px;text-align:center;border-radius:8px;border:1px solid #8a8aa0;background:#111118;color:#fff;box-sizing:border-box}
+#shqty .shqinfo{white-space:pre-line;min-height:2.6em;margin:10px 0;font-size:13px;line-height:1.4;text-align:center;word-break:break-all}
+#shqty .shqinfo.ng{color:#ff9a9a}
+#shqty .shqbtns{display:flex;gap:10px}
+#shqty .shqbtns button{flex:1;height:44px;font-size:15px;border-radius:8px;border:1px solid #8a8aa0;background:#33334a;color:#fff;cursor:pointer}
+#shqty .shqbtns button.shqok{background:#3c6b3c}
+#shqty .shqbtns button:disabled{opacity:.4;cursor:default}`;
+  document.head.appendChild(st);
+  const ov=document.createElement("div");ov.id="shqty";
+  ov.innerHTML='<div class="shqbox" role="dialog" aria-modal="true"><div class="shqtitle"></div><div class="shqrow"><button type="button" class="shqstep" data-d="-1" aria-label="減らす">−</button><input class="shqin" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="個数"><button type="button" class="shqstep" data-d="1" aria-label="増やす">＋</button></div><div class="shqinfo"></div><div class="shqbtns"><button type="button" class="shqcancel">キャンセル</button><button type="button" class="shqok">決定</button></div></div>';
+  shopEl("shop").appendChild(ov);
+  const q=c=>ov.querySelector(c),titleEl=q(".shqtitle"),inEl=q(".shqin"),infoEl=q(".shqinfo"),okEl=q(".shqok");
+  let cfg=null,lastTalk=null;
+  const parse=()=>{const v=inEl.value.trim();return /^\d{1,4}$/.test(v)&&+v>=1?+v:null;};   // 1以上の整数のみ
+  const update=()=>{
+    if(!cfg)return;
+    const n=parse();
+    if(n===null){infoEl.textContent="1以上の整数を入力してください";infoEl.classList.add("ng");okEl.disabled=true;return;}
+    const r=cfg.check(n)||{ok:true,text:""};
+    infoEl.textContent=r.text||"";infoEl.classList.toggle("ng",!r.ok);okEl.disabled=!r.ok;
+    if(!r.ok&&r.talk&&r.talk!==lastTalk){lastTalk=r.talk;ShopTalk.say({speaker:"店主",text:r.talk});}
+    if(r.ok)lastTalk=null;
+  };
+  const hide=()=>{ov.classList.remove("on");cfg=null;lastTalk=null;};
+  const cancel=()=>{const c=cfg;hide();if(c&&c.onCancel)c.onCancel();};
+  const confirm=()=>{
+    if(!cfg)return;const n=parse();if(n===null||okEl.disabled)return;
+    const r=cfg.check(n);if(r&&!r.ok)return;
+    const c=cfg;hide();c.onOk(n);
+  };
+  ov.addEventListener("click",e=>{if(e.target===ov)cancel();});
+  q(".shqcancel").addEventListener("click",cancel);
+  okEl.addEventListener("click",confirm);
+  for(const b of ov.querySelectorAll(".shqstep"))b.addEventListener("click",()=>{
+    const cur=parse()||(cfg&&cfg.initial)||1,mx=(cfg&&cfg.stepMax)||9999;
+    inEl.value=String(Math.min(mx,Math.max(1,cur+(+b.dataset.d))));update();
+  });
+  inEl.addEventListener("input",update);
+  return{
+    get isOpen(){return !!cfg;},
+    open(c){
+      cfg=c;lastTalk=null;titleEl.textContent=c.title||"";okEl.textContent=c.okLabel||"決定";
+      inEl.value=String(c.initial||1);ov.classList.add("on");update();
+      try{if(window.matchMedia&&matchMedia("(pointer:fine)").matches){inEl.focus();inEl.select();}}catch(e){}   // タッチ端末では勝手にキーボードを出さない
+    },
+    close(){hide();},   // 画面を離れるときなど。何も実行しない
+    cancel,confirm
+  };
+})();
+
+// ===== 画面表示(入場処理とは独立。どの画面を見せるかだけを担当) =====
+const ShopView=(()=>{
+  const viewIds=[SHOP_SELECT_VIEW,...Object.values(SHOP_DEFS).map(d=>d.view)];
+  const titleEl=shopEl("shoptitle"),backEl=shopEl("shopback");
+  // 仮データ(表示確認用。商品データ・購入処理は後続段階で実装)
+  const POTION_ROWS=[{label:"回復",kind:"heal"},{label:"移動速度",kind:"spd"},{label:"攻撃",kind:"atk"}];   // 既存ポーションID: pot_<kind>_<1〜3>
+  const POTION_COLS=[{label:"小"},{label:"中"},{label:"大"}];
+  const ARMOR_ITEMS=["防具 1","防具 2","防具 3"];
+  const show=id=>{for(const v of viewIds)shopEl(v).classList.toggle("on",v===id);};
+  const setDetail=(viewId,name,desc,price,canBuy)=>{
+    const d=shopEl(viewId).querySelector(".shdetail");
+    d.querySelector(".shdname").textContent=name;d.querySelector(".shddesc").textContent=desc;d.querySelector(".shdprice").textContent=price;
+    d.querySelector(".shgo").disabled=!canBuy;   // 購入処理は未実装のため常に無効
+  };
+  const mark=(nodes,on)=>nodes.forEach((n,i)=>n.classList.toggle("sel",i===on));
+  // 棚・売却枠などの静的な枠を一度だけ作る
+  const shelf=shopEl("shpotshelf"),potCells=[];
+  // ---- v2.5.5d-e ポーション屋の購入(単価=小・中・大)。商品名・説明・アイコンは既存の ITEMS / iconUrl() をそのまま利用 ----
+  const POT_PRICE={heal:[4,10,16],spd:[6,12,18],atk:[6,12,18]};
+  let potSel=-1;
+  const potInfo=i=>{const k=POTION_ROWS[(i/3)|0].kind,t=i%3;return{id:`pot_${k}_${t+1}`,price:POT_PRICE[k][t]};};
+  const roomFor=id=>{const m=ITEMS[id].max;let n=0;for(const s of INV.slots){if(!s)n+=m;else if(s.id===id&&!s.uid&&s.n<m)n+=m-s.n;}return n;};   // 空き枠+既存スタックの空き容量(スタック上限を超えない)
+  const potGo=shopEl("shpotion").querySelector(".shgo");
+  const potRefresh=()=>{   // 選択を維持したまま、所持コイン・収納可能数に応じて購入ボタンの状態を更新
+    if(potSel<0)return;
+    const{id,price}=potInfo(potSel),d=ITEMS[id];
+    const noCoin=COINS<price,noRoom=roomFor(id)<1;
+    setDetail("shpotion",d.name,d.desc,`単価：${price} コイン`+(noCoin?"（コインが足りません）":noRoom?"（持ち物がいっぱいです）":""),!noCoin&&!noRoom);
+    potGo.textContent="購入";
+  };
+  const sayShop=t=>ShopTalk.say({speaker:"店主",text:t});
+  const potBuy=(id,price,n)=>{   // 購入確定。検証→アイテム追加+コイン消費を一括で行い、片方だけ反映される状態は作らない
+    const total=price*n;
+    if(!Number.isInteger(n)||n<1){sayShop("個数が正しくないよ。");return false;}
+    if(COINS<total){sayShop("コインが足りないよ。");potRefresh();return false;}
+    if(roomFor(id)<n){sayShop("持ち物がいっぱいで入らないよ。");potRefresh();return false;}
+    const snap=INV.slots.map(x=>x?{...x}:null),c0=COINS;
+    try{
+      if(addItem(id,n)>0)throw new Error("inventory full");
+      setCoins(c0-total);
+      if(COINS!==c0-total)throw new Error("coin mismatch");
+    }catch(e){
+      for(let i=0;i<INV.slots.length;i++)INV.slots[i]=snap[i];   // 失敗時はアイテム・コインとも元に戻す
+      if(COINS!==c0)setCoins(c0);
+      sayShop("購入できなかったよ。");potRefresh();return false;
+    }
+    sayShop(`${ITEMS[id].name}を${n}個、毎度あり！`);
+    if(typeof sfx==="function")try{sfx("move");}catch(e){}
+    potRefresh();return true;
+  };
+  potGo.addEventListener("click",()=>{
+    if(potSel<0)return;
+    const{id,price}=potInfo(potSel);
+    QtyDialog.open({title:`${ITEMS[id].name}を買う`,initial:1,stepMax:9999,okLabel:"購入する",
+      check:n=>{
+        const total=price*n,room=roomFor(id);
+        if(COINS<total)return{ok:false,text:`単価 ${price} × ${n} ＝ 合計 ${total} コイン\nコインが足りません（所持 ${COINS}）`,talk:"コインが足りないよ。"};
+        if(room<n)return{ok:false,text:`単価 ${price} × ${n} ＝ 合計 ${total} コイン\n持ち物に入りきりません（あと${room}個まで）`,talk:"持ち物がいっぱいで入らないよ。"};
+        return{ok:true,text:`単価 ${price} × ${n} ＝ 合計 ${total} コイン（所持 ${COINS}）`};
+      },
+      onOk:n=>{potBuy(id,price,n);}});
+  });
+  shelf.appendChild(document.createElement("div"));
+  for(const c of POTION_COLS){const h=document.createElement("div");h.className="shlbl";h.textContent=c.label;shelf.appendChild(h);}
+  POTION_ROWS.forEach((r,ri)=>{
+    const h=document.createElement("div");h.className="shlbl";h.textContent=r.label;shelf.appendChild(h);
+    POTION_COLS.forEach((c,ci)=>{
+      const b=document.createElement("button");b.type="button";b.className="shcell";b.setAttribute("aria-label",`${r.label}ポーション(${c.label})`);
+      const img=document.createElement("img");img.alt="";img.src=iconUrl(`pot_${r.kind}_${ci+1}`);b.appendChild(img);   // 既存のITEMS・iconUrl()のアイコンをそのまま使用
+      b.addEventListener("click",()=>{potSel=ri*3+ci;mark(potCells,potSel);potRefresh();});   // v2.5.5d-e 商品名・説明・単価を詳細パネルへ
+      shelf.appendChild(b);potCells.push(b);
+    });
+  });
+  const armRow=shopEl("sharmrow"),armCells=[];
+  ARMOR_ITEMS.forEach((n,i)=>{
+    const b=document.createElement("button");b.type="button";b.className="shitem";
+    b.innerHTML='<span class="ic">?</span><span></span>';b.lastChild.textContent=n;
+    b.addEventListener("click",()=>{mark(armCells,i);setDetail("sharmor",n,"（仮）防具の詳細は後続の実装で追加します。","価格：--- コイン",false);});
+    armRow.appendChild(b);armCells.push(b);
+  });
+  const bbGrid=shopEl("shbbgrid");
+  for(let i=0;i<18;i++){const s=document.createElement("div");s.className="shslot";bbGrid.appendChild(s);}   // 3列×6行=18マス(空の表示用)
+  // ---- v2.5.5d-b 買取屋: 買取枠(18) と 通常インベントリ(INV.slots 36枠) の間でタップ移動 ----
+  // 買取枠へ移した品は INV.slots から一時的に外れて買取枠に預かる(個数・武器の個体IDはそのまま)。売却・消費はしない。
+  // 買取画面を離れる(戻る・閉じる・別の店へ)ときは、元の枠(埋まっていれば最初の空き枠)へすべて戻す。
+  const BB_SIZE=18,bbSlots=new Array(BB_SIZE).fill(null),bbEls=[...bbGrid.children],invEls=[];
+  const invGrid=shopEl("shbbinv");
+  for(let i=0;i<INV_SIZE;i++){const d=document.createElement("div");d.className="shslot";invGrid.appendChild(d);invEls.push(d);}
+  const dropIds=new Set();for(const k in DROPS)for(const d of DROPS[k])dropIds.add(d.id);
+  // 売却可能: 武器・防具・敵ドロップ素材・ポーション(コインはINV外。装備中の武器・防具は装備欄にありINV.slotsには入らない)
+  // v2.5.5d-e ボロボロの剣(ragged_sword)は売却不可(買取枠へ移す時点で拒否し、価格計算・売却確定でも除外する)
+  const isRagged=it=>{if(!it)return false;if(it.id==="ragged_sword"||it.id==="ragged_bow")return true;const w=it.uid&&typeof getWeaponInst==="function"?getWeaponInst(it.uid):null;return !!w&&(w.base==="ragged_sword"||w.base==="ragged_bow");};   // v2.8.0 ボロボロの弓も売却不可
+  const sellable=it=>{const d=it&&ITEMS[it.id];return !!d&&!isRagged(it)&&(d.cat==="weapon"||d.cat==="armor"||d.cat==="potion"||(d.cat==="material"&&dropIds.has(d.id)));};
+  let sel=null;   // {a:"inv"|"bb", i}
+  const cellV=it=>it?it.id+"/"+it.n+(it.uid?"/"+it.uid:""):"";
+  const paint=(el,it,on)=>{
+    const v=cellV(it);
+    if(el.dataset.v!==v){el.dataset.v=v;el.innerHTML=it?`<img src="${iconUrl(it.id)}" alt="">${it.n>1?`<span class="n">${it.n}</span>`:""}`:"";}
+    el.classList.toggle("sel",on);
+  };
+  // ---- v2.5.5d-d 買取価格の計算(計算できない品は null を返し、売却確定を無効にする。価格の推測・仮設定はしない) ----
+  const ABILITY_ADD=[0,5,10,20];   // 特殊能力の個数(0〜3個)による加算
+  const abilityAdd=n=>ABILITY_ADD[Math.min(Math.max(n|0,0),3)];
+  const POTION_PRICE={heal:[1,7,13],spd:[3,9,15],atk:[3,9,15]};   // ポーション屋の販売価格-3(小・中・大)
+  const potionPrice=id=>{const m=/^pot_(\w+)_(\d)$/.exec(id);const t=m&&POTION_PRICE[m[1]];const v=t&&t[+m[2]-1];return typeof v==="number"?v:null;};
+  const MATERIAL_PRICE={slime_jelly:1,wolf_pelt:3};   // 敵ドロップ素材の1個あたり買取価格(敵の撃破コイン報酬は廃止済み)
+  const materialPrice=id=>{const v=MATERIAL_PRICE[id];return typeof v==="number"?v:null;};
+  const isEquippedUid=uid=>!!uid&&EQ_KEYS.some(k=>EQ_UID[k]===uid);
+  const weaponPrice=it=>{   // 基本攻撃力(WEAPON_STATS) + 特殊能力の個数による加算。個体(WEAPON_INST)の素材・重量・特殊能力を参照
+    if(it.uid){
+      const w=getWeaponInst(it.uid);if(!w||isEquippedUid(it.uid))return null;
+      const ref=weaponRefId(w.base,w.material,w.weight),bw=ref&&BOW_STATS[ref];
+      if(bw&&typeof bw.atk==="number")return bw.atk*2+abilityAdd((w.abilities||[]).length);   // v2.8.0 弓の買取価格=攻撃力×2+特殊能力加算(既存武器は従来どおり)
+      const st=ref&&WEAPON_STATS[ref];
+      if(!st||typeof st.atk!=="number")return null;
+      return st.atk+abilityAdd((w.abilities||[]).length);
+    }
+    const bw0=BOW_STATS[it.id];if(bw0&&typeof bw0.atk==="number")return bw0.atk*2;   // v2.8.0 個体IDの無い弓(特殊能力なし)
+    const st=WEAPON_STATS[it.id];return st&&typeof st.atk==="number"?st.atk:null;   // 個体IDの無い既存武器(特殊能力なし)
+  };
+  const armorPrice=it=>{   // 防御力は未決定。ITEMS[id].def(基本防御力)が設定されている防具だけ計算し、無ければ null
+    const d=ITEMS[it.id],def=d&&d.def;if(typeof def!=="number"||!isFinite(def)||def<0)return null;
+    const w=it.uid?getWeaponInst(it.uid):null;   // 防具に個体データ(abilities)が導入されたときはそれを参照
+    return def+abilityAdd(w&&w.abilities?w.abilities.length:0);
+  };
+  const unitPrice=it=>{   // 1個あたりの買取価格(計算できなければ null)
+    const d=it&&ITEMS[it.id];if(!d)return null;
+    if(isRagged(it))return null;   // 買取価格を計算できない品として扱う
+    if(d.cat==="weapon")return weaponPrice(it);
+    if(d.cat==="armor")return armorPrice(it);
+    if(d.cat==="potion")return potionPrice(d.id);
+    if(d.cat==="material")return materialPrice(d.id);
+    return null;
+  };
+  const bbQuote=()=>{   // 買取枠全体の見積り {total, ok(売却確定できるか)}
+    let total=0,ok=true,cnt=0;
+    for(const it of bbSlots){
+      if(!it)continue;cnt++;
+      const u=unitPrice(it),n=Math.floor(it.n);
+      if(u===null||!(n>=1)){ok=false;continue;}
+      total+=u*(it.uid?1:n);   // 武器は個体ごと(1個) / 素材・ポーションは 1個あたりの価格×個数
+    }
+    return{total,ok:ok&&cnt>0&&total>0};
+  };
+  const totalEl=shopEl("shbbtotal"),okEl=shopEl("shbbok");
+  const bbTotalUpdate=()=>{const q=bbQuote();totalEl.textContent=String(q.total);okEl.disabled=!q.ok;};
+  const bbRefresh=()=>{
+    if(sel&&!(sel.a==="inv"?INV.slots[sel.i]:bbSlots[sel.i]))sel=null;
+    invEls.forEach((el,i)=>paint(el,INV.slots[i],!!sel&&sel.a==="inv"&&sel.i===i));
+    bbEls.forEach((el,i)=>paint(el,bbSlots[i],!!sel&&sel.a==="bb"&&sel.i===i));
+    bbTotalUpdate();   // 追加・取り出し・移動のたびに合計価格を更新
+  };
+  const bbSfx=()=>{if(typeof sfx==="function")sfx("move");};
+  const bbPick=(a,i,it)=>{
+    if(!sellable(it)){ShopTalk.say({speaker:"店主",text:"（仮）それは買い取れないよ。"});return;}
+    sel={a,i};
+  };
+  const bbReturnAll=()=>{
+    for(let i=0;i<BB_SIZE;i++){
+      const it=bbSlots[i];if(!it)continue;
+      if(it.uid){   // 武器などの個体: 元の枠(埋まっていれば最初の空き枠)へ。個体IDは維持
+        const j=it.home!=null&&!INV.slots[it.home]?it.home:INV.slots.findIndex(x=>!x);
+        const back={id:it.id,n:it.n,uid:it.uid};
+        if(j>=0)INV.slots[j]=back;else dropFromPlayer(back.id,back.n,back.uid);   // 空きは必ずあるが、万一のときも品物は失わない
+      }else{   // スタック: 元の枠に同じ品が残っていればそこへ合流、空いていれば元の枠へ、それ以外は空き/既存スタックへ(上限64を守る)
+        const m=ITEMS[it.id].max;let n=it.n;const h=it.home;
+        if(h!=null){const t=INV.slots[h];
+          if(!t){const a=Math.min(n,m);INV.slots[h]={id:it.id,n:a};n-=a;}
+          else if(t.id===it.id&&!t.uid&&t.n<m){const a=Math.min(n,m-t.n);t.n+=a;n-=a;}}
+        if(n>0)n=addItem(it.id,n);
+        if(n>0)dropFromPlayer(it.id,n);
+      }
+      bbSlots[i]=null;
+    }
+    sel=null;bbRefresh();
+  };
+  // ---- v2.5.5d-e スタックアイテムの個数指定移動(インベントリ⇄買取枠)。武器など個体管理アイテムは従来どおり1個ずつ ----
+  const stackable=it=>!!it&&!it.uid&&!!ITEMS[it.id]&&ITEMS[it.id].cat!=="weapon";
+  const slotsOf=a=>a==="inv"?INV.slots:bbSlots;
+  const roomIn=(T,S)=>{const m=ITEMS[S.id].max;return !T?m:(T.id===S.id&&!T.uid?Math.max(0,m-T.n):0);};   // 移動先に入る最大個数(空き枠=スタック上限)
+  const canStackOn=(S,T)=>stackable(S)&&!!T&&T.id===S.id&&!T.uid&&roomIn(T,S)>=1;
+  const moveQty=(from,fi,to,ti,k)=>{   // 検証してから移動。収まらない/不正なら何も変えない
+    const S=slotsOf(from)[fi],T=slotsOf(to)[ti];
+    if(!stackable(S)||!Number.isInteger(k)||k<1||k>S.n||k>roomIn(T,S))return false;
+    if(T&&!(T.id===S.id&&!T.uid))return false;
+    if(k===S.n)slotsOf(from)[fi]=null;else S.n-=k;
+    if(T)T.n+=k;
+    else slotsOf(to)[ti]=to==="bb"?{id:S.id,n:k,home:fi}:{id:S.id,n:k};
+    bbSfx();return true;
+  };
+  const askMove=(from,fi,to,ti)=>{
+    const S=slotsOf(from)[fi],T=slotsOf(to)[ti];
+    if(S.n<=1){moveQty(from,fi,to,ti,1);sel=null;bbRefresh();return;}   // 1個だけなら指定は不要
+    const cap=roomIn(T,S),initial=Math.min(S.n,cap);
+    QtyDialog.open({title:`${ITEMS[S.id].name}を${to==="bb"?"買取枠へ":"持ち物へ"}`,initial,stepMax:S.n,okLabel:"移動する",
+      check:n=>n>S.n?{ok:false,text:`所持数は${S.n}個までです`}
+        :n>cap?{ok:false,text:`移動先に収まりません（あと${cap}個まで）`}
+        :{ok:true,text:`${n}個移動します（残り${S.n-n}個）`},
+      onOk:n=>{moveQty(from,fi,to,ti,n);sel=null;bbRefresh();},
+      onCancel:()=>{sel=null;bbRefresh();}});   // キャンセル時は何も移動しない
+  };
+  const tapInv=j=>{
+    const it=INV.slots[j];
+    if(!sel){if(it)bbPick("inv",j,it);}
+    else if(sel.a==="inv"){   // 通常インベントリ内の移動は既存のinvMoveと同じ(空き→移動 / 同種→スタック / 別種→入れ替え)
+      if(sel.i===j)sel=null;else{invMove(sel.i,j);sel=null;}
+    }else if(!it){   // 買取枠 → 通常インベントリの空き枠
+      const b=bbSlots[sel.i];
+      if(stackable(b)){askMove("bb",sel.i,"inv",j);return;}   // スタックは個数指定
+      INV.slots[j]={id:b.id,n:b.n,uid:b.uid};bbSlots[sel.i]=null;sel=null;bbSfx();
+    }else if(canStackOn(bbSlots[sel.i],it)){askMove("bb",sel.i,"inv",j);return;}   // 同じ品のスタックへ戻す(上限64を守る)
+    else bbPick("inv",j,it);
+    bbRefresh();
+  };
+  const tapBb=j=>{
+    const it=bbSlots[j];
+    if(!sel){if(it)bbPick("bb",j,it);}
+    else if(sel.a==="inv"){
+      if(!it){   // 通常インベントリ → 買取枠の空き枠
+        const s0=INV.slots[sel.i];
+        if(stackable(s0)){askMove("inv",sel.i,"bb",j);return;}   // スタックは個数指定
+        bbSlots[j]={id:s0.id,n:s0.n,uid:s0.uid,home:sel.i};INV.slots[sel.i]=null;sel=null;bbSfx();
+      }else if(canStackOn(INV.slots[sel.i],it)){askMove("inv",sel.i,"bb",j);return;}   // 買取枠の同じ品へ追加(上限64を守る)
+      else bbPick("bb",j,it);
+    }else if(sel.i===j)sel=null;
+    else if(!it){bbSlots[j]=bbSlots[sel.i];bbSlots[sel.i]=null;sel=null;bbSfx();}   // 買取枠内の移動
+    else bbPick("bb",j,it);
+    bbRefresh();
+  };
+  // ---- 売却確定: 検証→一括で売却(一部だけ売却される状態は作らない) ----
+  const bbConfirm=()=>{
+    const q=bbQuote();if(!q.ok){bbRefresh();return;}   // 価格を計算できない品がある/空/0コインなら何もしない
+    const uids=[],seen=new Set();
+    for(const it of bbSlots){   // 先にすべて検証する(ここで1つでも不正なら何も変更しない)
+      if(!it)continue;
+      if(!sellable(it)){bbRefresh();return;}
+      if(it.uid){
+        const d=ITEMS[it.id];
+        if(d.cat==="weapon"){if(!getWeaponInst(it.uid)||isEquippedUid(it.uid)||seen.has(it.uid)){bbRefresh();return;}seen.add(it.uid);uids.push(it.uid);}
+      }
+    }
+    const total=q.total;
+    for(const uid of uids)removeWeaponInstance(uid);   // 売却した個体だけを削除
+    for(let i=0;i<BB_SIZE;i++)bbSlots[i]=null;         // 売却済み:通常インベントリへは戻さない
+    sel=null;
+    addCoins(total);                                    // 既存のコイン加算・保存処理
+    bbRefresh();                                        // 買取枠を空にし、合計を0に戻して画面更新
+    ShopTalk.say({speaker:"店主",text:"毎度あり！"});
+    if(typeof sfx==="function")try{sfx("move");}catch(e){}
+  };
+  okEl.addEventListener("click",bbConfirm);
+  invEls.forEach((el,i)=>el.addEventListener("click",()=>tapInv(i)));
+  bbEls.forEach((el,i)=>el.addEventListener("click",()=>tapBb(i)));
+  const resetDetails=()=>{
+    QtyDialog.close();potSel=-1;mark(potCells,-1);mark(armCells,-1);
+    setDetail("shpotion","ポーションを選んでください","","",false);
+    setDetail("sharmor","防具を選んでください","","",false);
+  };
+  return{
+    leave(){QtyDialog.close();bbReturnAll();},   // 買取画面を離れるとき、買取枠の品を通常インベントリへ戻す
+    showSelect(){QtyDialog.close();bbReturnAll();resetDetails();show(SHOP_SELECT_VIEW);titleEl.textContent="ショップ";backEl.classList.add("hide");ShopTalk.say({speaker:"",text:"（仮）どの店に行く？"});},
+    showShop(id,withBack){const d=SHOP_DEFS[id];QtyDialog.close();bbReturnAll();resetDetails();if(id==="buyback")bbRefresh();show(d.view);titleEl.textContent=d.name;backEl.classList.toggle("hide",!withBack);ShopTalk.say(d.greet);}
+  };
+})();
+
+// ===== 入場・退場・ゲーム停止(画面表示とは分離) =====
+// 将来、町の店主との会話からは SHOP.enter("potion") のようにショップIDを指定して直接開く
+const SHOP={
+  open:false,id:null,viaSelect:false,
+  _show(){this.open=true;shopEl("shop").classList.add("open");},
+  openSelect(){   // ショップ選択画面から入る(仮設SHOPボタン用)
+    if(INV.open||isDead())return false;
+    this.id=null;this.viaSelect=true;this._show();ShopView.showSelect();return true;
+  },
+  enter(id,opts){   // ショップIDで直接入場。opts.viaSelect=true なら「戻る」で選択画面へ戻れる
+    if(!SHOP_DEFS[id]||INV.open||isDead())return false;
+    this.id=id;this.viaSelect=!!(opts&&opts.viaSelect);this._show();ShopView.showShop(id,this.viaSelect);return true;
+  },
+  back(){if(this.open&&this.id&&this.viaSelect){this.id=null;ShopView.showSelect();}},   // 店 → ショップ選択
+  close(){
+    if(!this.open)return;
+    ShopView.leave();
+    this.open=false;this.id=null;this.viaSelect=false;
+    shopEl("shop").classList.remove("open");ShopTalk.clear();
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  }
+};
+shopEl("shopback").addEventListener("click",()=>SHOP.back());
+shopEl("shopx").addEventListener("click",()=>SHOP.close());
+for(const b of document.querySelectorAll("#shsel [data-shop]"))b.addEventListener("click",()=>SHOP.enter(b.dataset.shop,{viaSelect:true}));
+// ショップ画面の操作がゲーム側の入力処理へ伝わらないようにする
+for(const t of["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend"])shopEl("shop").addEventListener(t,e=>e.stopPropagation());
+window.addEventListener("keydown",e=>{   // 開いている間はゲーム操作キーを無効化(Escで閉じる)
+  if(!SHOP.open)return;
+  if(QtyDialog.isOpen){   // 個数指定中: Escでキャンセル(店は閉じない)・Enterで決定
+    if(e.key==="Escape")QtyDialog.cancel();else if(e.key==="Enter")QtyDialog.confirm();
+  }else if(e.key==="Escape")SHOP.close();
+  e.stopImmediatePropagation();
+},true);
+
+// ===== 仮設SHOPボタン(後で削除可。この行以降と 00_head.html の #shopdbg を消せばショップ本体は影響なし) =====
+shopEl("shopdbg").addEventListener("click",()=>SHOP.openSelect());
 })();
 </script>
 </body>
