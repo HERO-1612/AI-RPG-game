@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>草原の冒険 - v3.1.4</title>
+<title>草原の冒険 - v3.1.5</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
@@ -3044,10 +3044,43 @@ function drawNoticeRight(){
   drawNotice();
   ctx.restore();
 }
+// ---- v3.1.5 コントローラー入力診断(一時的な原因調査用。表示専用で PAD やゲーム状態は書き換えない) ----
+const padDiagEl=document.createElement("div");padDiagEl.id="paddiag";
+padDiagEl.style.cssText="position:fixed;right:4px;top:calc(56px + env(safe-area-inset-top,0px));width:178px;max-height:calc(100% - 64px);overflow:hidden;padding:4px 6px;background:#000b;color:#dfe8df;border:1px solid #8fa;border-radius:6px;font:9px/1.3 ui-monospace,Menlo,monospace;pointer-events:none;z-index:25;word-break:break-all";
+document.body.appendChild(padDiagEl);
+let padDiagHtml="",padDiagFrame=0;
+function padDiag(){
+  try{
+    const esc=v=>String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    const num=v=>Number.isFinite(v)?(v>=0?"+":"")+v.toFixed(3):esc(v);
+    const on=(t,f)=>f?`<b style="background:#ffe27a;color:#000">${t}</b>`:t;
+    let list=[],err="";
+    try{
+      if(!navigator.getGamepads)err="Gamepad API なし";
+      else list=Array.from(navigator.getGamepads()||[]).filter(g=>g);
+    }catch(e){err="取得エラー: "+(e&&e.message||e);}
+    const count=list.filter(g=>g.connected).length;
+    let h=`<b>入力診断 v3.1.5</b> #${++padDiagFrame%1000}<br>状態: ${count?"接続":"未接続"} / 数: ${count}`;
+    if(err)h+=`<br><span style="color:#ff8a80">${esc(err)}</span>`;
+    for(const g of list){
+      const ax=g.axes||[],bt=g.buttons||[];
+      h+=`<div style="border-top:1px solid #567;margin-top:2px"><b>[生] index ${g.index}</b>${g.connected?"":" (切断)"}<br>id: ${esc(String(g.id).slice(0,60))}<br>mapping: ${esc(g.mapping||"(空)")}<br>time: ${Math.round(g.timestamp||0)}<br>`;
+      h+=`左 X ${num(ax[0])} Y ${num(ax[1])}<br>右 X ${num(ax[2])} Y ${num(ax[3])}<br>軸数 ${ax.length} / ボタン数 ${bt.length}`;
+      if(ax.length>4)h+="<br>他の軸: "+Array.from(ax).slice(4).map((v,i)=>`${i+4}:${num(v)}`).join(" ");
+      h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0 3px">`;
+      for(let i=0;i<bt.length;i++){const b=bt[i]||{};h+=`<span>${on(`${i}:${b.pressed?"●":"○"}${(+b.value||0).toFixed(2)}`,b.pressed||b.value>.1)}</span>`;}
+      h+="</div></div>";
+    }
+    const keys_=Object.keys(PAD.btn).filter(k=>PAD.btn[k]);
+    h+=`<div style="border-top:1px solid #567;margin-top:2px"><b>[PAD変数]</b> ${PAD.connected?"接続":"未接続"} index ${PAD.index}<br>左 X ${num(PAD.lx)} Y ${num(PAD.ly)}<br>右 X ${num(PAD.rx)} Y ${num(PAD.ry)}<br>押下: ${keys_.length?esc(keys_.join(" ")):"なし"}</div>`;
+    if(h!==padDiagHtml){padDiagHtml=h;padDiagEl.innerHTML=h;}
+  }catch(_){}   // 診断の失敗でゲームを止めない
+}
 let last=performance.now(), fps=60, fpsTimer=0, frameCount=0;
 function frame(now){
   const dt=Math.min((now-last)/1000,.033);last=now;
   padPoll();   // v3.1.3 コントローラー入力の取得(インベントリ・ショップ中も更新)
+  padDiag();   // v3.1.5 診断表示(padPoll直後の値を表示)
   padInput();   // v3.1.4 コントローラー操作(Xでの開閉があるため paused はこの後で判定)
   const paused=INV.open||SHOP.open;   // インベントリ中・ショップ中はゲーム内時間を止める(敵・タイマー・演出の更新を行わない)
   let dx=0,dy=0;
