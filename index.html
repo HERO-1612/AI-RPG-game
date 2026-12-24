@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>草原の冒険 - v3.1.3</title>
+<title>草原の冒険 - v3.1.4</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
@@ -1295,7 +1295,7 @@ function addTrail(a0,a1,kind){
 }
 // ---- 攻撃状態 ----
 function startCharge(){P.state="charging";P.t=0;P.stage=0;P.buf=0;P.hm=null;}
-function lockDir(){P.lockOn=(P.src==="stick");P.lockAim=P.aim;}   // タッチ攻撃は離した瞬間に方向を確定
+function lockDir(){P.lockOn=(P.src!=="pc");P.lockAim=P.aim;}   // タッチ攻撃は離した瞬間に方向を確定
 function startSwing(){P.nm=1;P.hm=null;P.kn=null;P.knStage=0;lockDir();P.state="swing";P.t=0;P.id++;P.sgn=P.side;P.side=-P.side;P.a0=P.sw;P.prev=null;P.buf=0;sfx("swing");}
 function startSpin(stage){lockDir();P.state="spin";P.t=0;P.id++;P.mult=stage>=2?CFG.mult2:CFG.mult1;P.stage=stage;
   P.base=P.sw;P.off=nrm(P.sw-P.body);P.prev=null;P.buf=0;sfx("spin");}
@@ -1368,7 +1368,7 @@ function boomRelease(){
 }
 function bowAimNow(src){   // v2.8.2 現在の照準を自由な角度(360度・丸めなし)で返す。PCはマウス位置から最新を計算 / タッチは右スティックの方向(近接のP.aimと同じ)。移動方向には依存しない
   let a=P.aim;
-  if(src!=="stick"&&P.mouseAt>0&&!P.stickOn){const left=camera.x-vw/2,top=camera.y-vh/2,vx=P.mx-(player.x-left),vy=P.my-(player.y-5-top);if(Math.hypot(vx,vy)>14)a=Math.atan2(vy,vx);}
+  if(src==="pc"&&P.mouseAt>0&&!P.stickOn){const left=camera.x-vw/2,top=camera.y-vh/2,vx=P.mx-(player.x-left),vy=P.my-(player.y-5-top);if(Math.hypot(vx,vy)>14)a=Math.atan2(vy,vx);}
   return {ang:a};
 }
 function bowPress(src){
@@ -1396,7 +1396,7 @@ function pressAtk(src="pc"){
   if(!canMelee())return;   // 近接武器が未装備/遠距離武器選択中は攻撃しない(素手攻撃なし)
   if(PL.kb||isDead())return;   // ノックバック中・死亡中は攻撃不可
   if(P.btn||P.dodgeT>0)return;
-  if(src==="stick"&&P.state!=="idle")return;   // タッチは攻撃中の入力を受け付けない
+  if(src!=="pc"&&P.state!=="idle")return;   // タッチは攻撃中の入力を受け付けない
   P.src=src;
   if(P.state==="idle"||(P.state==="swing"&&P.t>=CFG.swingDur&&!knChActive())){P.btn=true;startCharge();}
   else if(P.state==="swing"){P.btn=true;P.buf=1;}
@@ -1428,9 +1428,9 @@ addEventListener("keydown",e=>{
   if(e.key.toLowerCase()==="j")pressAtk("pc");
 });
 addEventListener("keyup",e=>{if(e.key.toLowerCase()==="j")releaseAtk("pc");});
-canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0){P.mx=e.clientX;P.my=e.clientY;if(P.mouseAt<0)P.mouseAt=performance.now()/1000;pressAtk("pc");}});
+canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0){PAD.aim=null;P.mx=e.clientX;P.my=e.clientY;if(P.mouseAt<0)P.mouseAt=performance.now()/1000;pressAtk("pc");}});
 addEventListener("pointerup",e=>{if(e.pointerType==="mouse"&&e.button===0)releaseAtk("pc");});
-addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){P.mx=e.clientX;P.my=e.clientY;P.mouseAt=performance.now()/1000;}});
+addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){PAD.aim=null;P.mx=e.clientX;P.my=e.clientY;P.mouseAt=performance.now()/1000;}});
 addEventListener("blur",cancelAtk);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAtk();});
 const dbtn=document.getElementById("dbtn");
@@ -1487,7 +1487,7 @@ function chestGuideUpdate(){   // 毎フレーム(11_main_loop.js)から呼ぶ�
   chestSub.style.color=full?"#ffb0b0":"#ffffff88";
 }
 
-// ---- v3.1.3 コントローラー入力基盤(取得のみ。ゲーム操作への割り当ては後続Part) ----
+// ---- v3.1.3 コントローラー入力基盤(取得) ----
 // 標準マッピングの番号。A/B/X/YはL・ZL表記に合わせた任天堂配置(A=右, B=下, X=上, Y=左)
 const PAD_MAP={a:1,b:0,x:3,y:2,l:4,r:5,zl:6,zr:7,up:12,down:13,left:14,right:15},PAD_DEAD=.2;
 const PAD={connected:false,index:-1,id:"",mapping:"",btn:{},lx:0,ly:0,rx:0,ry:0};
@@ -1516,6 +1516,43 @@ function padPoll(){
 }
 addEventListener("gamepadconnected",padPoll);
 addEventListener("gamepaddisconnected",padPoll);
+// ---- v3.1.4 コントローラーのゲーム中操作(毎フレーム padPoll の直後に呼ぶ) ----
+PAD.prev={};PAD.live=false;PAD.aim=null;PAD.aiming=false;PAD.psel=0;   // aim=右スティックで最後に指定した方向 / psel=Yで使うポーション枠
+const padHolding=()=>(P.btn&&P.src==="pad")||(BOW.btn&&BOW.src==="pad")||(BOOM.btn&&BOOM.src==="pad")||(SHU.btn&&SHU.src==="pad");
+function padInput(){
+  const was=PAD.live,prev=PAD.prev;PAD.live=PAD.connected;PAD.prev={...PAD.btn};
+  if(!PAD.connected){   // 切断は「ZRを離した」扱いにしない(攻撃を暴発させない)
+    if(was){if(padHolding())cancelAtk();if(PAD.aiming&&aimPtr===null)P.stickOn=false;PAD.aiming=false;PAD.aim=null;}
+    return;
+  }
+  if(!was)return;   // 接続した瞬間に押されているボタンは無視
+  const down=k=>PAD.btn[k]&&!prev[k],up=k=>!PAD.btn[k]&&prev[k];
+  if(Object.keys(PAD.btn).some(down))unlockAudio();
+  // 右スティック: 攻撃方向(タッチの右スティック操作中はそちらを優先)
+  if(aimPtr!==null){PAD.aim=null;PAD.aiming=false;}
+  else if(Math.hypot(PAD.rx,PAD.ry)>CFG.aimDead){PAD.aim=Math.atan2(PAD.ry,PAD.rx);PAD.aiming=true;P.stickOn=true;P.mouseAt=-1;}
+  else if(PAD.aiming){PAD.aiming=false;P.stickOn=false;}
+  if(SHOP.open)return;   // ショップ操作は後続Part
+  if(down("x"))toggleInv();
+  if(INV.open)return;   // インベントリ内の操作は後続Part
+  if(PAD.aim!==null&&(P.state==="idle"||P.state==="charging")&&!(P.btn&&P.src!=="pad")){
+    P.aim=PAD.aim;
+    if(!PAD.aiming&&P.state==="idle")P.latch=false;   // 攻撃していない時は体の向きを移動方向に戻す(攻撃方向は保持)
+  }
+  if(down("b")&&padHolding()&&(P.state==="charging"||BOW.btn||BOOM.btn||SHU.btn))cancelAtk();   // B: 溜め・構えの取り消し
+  if(down("up"))PAD.psel=0;
+  if(down("down"))PAD.psel=1;
+  if(down("left"))selectWeapon("melee");
+  if(down("right"))selectWeapon("ranged");
+  if(down("a"))openChest();
+  if(down("y"))usePotion(PAD.psel);
+  if(down("l"))doDodge();
+  if(down("zr")){
+    if(PAD.aim===null&&aimPtr===null&&!P.btn&&P.state==="idle"){P.aim=P.body;P.mouseAt=-1;}   // 右スティック未指定なら体の向き
+    pressAtk("pad");
+  }
+  if(up("zr"))releaseAtk("pad");
+}
 // ---- v2.5.7 槍の突進: 壁・岩などの障害物(木・岩・宝箱・ワールド端)にだけ衝突する。敵・ダミーは貫通(collidesのpl=false) ----
 function dashBlocked(x,y){
   if(x<28||y<28||x>WORLD.w-28||y>WORLD.h-28)return true;
@@ -3010,13 +3047,15 @@ function drawNoticeRight(){
 let last=performance.now(), fps=60, fpsTimer=0, frameCount=0;
 function frame(now){
   const dt=Math.min((now-last)/1000,.033);last=now;
-  const paused=INV.open||SHOP.open;   // インベントリ中・ショップ中はゲーム内時間を止める(敵・タイマー・演出の更新を行わない)
   padPoll();   // v3.1.3 コントローラー入力の取得(インベントリ・ショップ中も更新)
+  padInput();   // v3.1.4 コントローラー操作(Xでの開閉があるため paused はこの後で判定)
+  const paused=INV.open||SHOP.open;   // インベントリ中・ショップ中はゲーム内時間を止める(敵・タイマー・演出の更新を行わない)
   let dx=0,dy=0;
   if(keys.has("a")||keys.has("arrowleft"))dx--;
   if(keys.has("d")||keys.has("arrowright"))dx++;
   if(keys.has("w")||keys.has("arrowup"))dy--;
   if(keys.has("s")||keys.has("arrowdown"))dy++;
+  if(PAD.lx||PAD.ly){dx=PAD.lx;dy=PAD.ly;}   // v3.1.4 左スティック(傾きの大きさ=移動速度)
   if(Math.hypot(joyVec.x,joyVec.y)>.08){dx=joyVec.x;dy=joyVec.y;}
   if(!paused){
     [dx,dy]=v16Update(dt,dx,dy);
@@ -3857,11 +3896,14 @@ const wq={};
     const q=s=>el.querySelector(s);
     wq[k]={el,img:el.firstChild,lb:q(".lb"),cd:q(".qcd"),n:q(".qn"),c:q(".qc"),v:null};
     el.addEventListener("pointerdown",e=>{
-      e.preventDefault();unlockAudio();
-      if(INV.open||isDead()||!EQ[k]){flashEl(el);return;}   // 空の枠は選択できない
-      if(WSEL!==k){if(BOW.btn){flashEl(el);return;}WSEL=k;P.latch=false;cancelAtk();}   // v2.8.1 弓の溜め中は武器変更不可
+      e.preventDefault();unlockAudio();selectWeapon(k);
     });
   }
+}
+function selectWeapon(k){   // v3.1.4 タッチと十字キー左右で共用
+  const el=wq[k].el;
+  if(INV.open||isDead()||!EQ[k]){flashEl(el);return;}   // 空の枠は選択できない
+  if(WSEL!==k){if(BOW.btn){flashEl(el);return;}WSEL=k;P.latch=false;cancelAtk();}   // v2.8.1 弓の溜め中は武器変更不可
 }
 function flashEl(el){
   el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");
@@ -4006,6 +4048,7 @@ function qsUI(){
     if(b)q.t.style.color=POTK[k].hex;
     setS(q.cd,"height",cd>0?(cd/POTK[k].cd*100).toFixed(1)+"%":"0%");   // 時間経過で下から明るく戻る
     q.el.classList.toggle("off",!!d&&(cnt<=0));
+    q.el.classList.toggle("sel",PAD.connected&&PAD.psel===i);   // v3.1.4 コントローラーで選択中の枠
   }
   // 効果中アイコンと残り時間バー(終了間近は点滅・終了で消える)
   for(const el of $id("fxbox").children){
